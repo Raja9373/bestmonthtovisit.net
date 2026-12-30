@@ -128,6 +128,9 @@ export interface RouteMatch {
     | 'destination-month'
     | 'month-hub'
     | 'compare'
+    | 'best-for-index'
+    | 'best-for'
+    | 'region'
     | 'about'
     | 'methodology'
     | 'contact'
@@ -139,4 +142,6 @@ export interface RouteMatch {
   cityA?: string;
   cityB?: string;
   cityC?: string;
+  collectionSlug?: string;
+  regionSlug?: string;
 }

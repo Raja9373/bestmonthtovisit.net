@@ -1,4 +1,4 @@
-import { DESTINATIONS } from '../data/index.ts';
+import { REGION_HUBS } from '../data/collections.ts';
 import { MONTHS } from '../i18n/config.ts';
 import { getTranslations } from '../i18n/translations.ts';
 import type { LocaleCode } from '../types/travel.ts';
@@ -35,17 +35,26 @@ export function Footer({ locale, onNavigate }: FooterProps) {
 
           <div>
             <p className="text-xs font-semibold tracking-wider text-slate-900">
-              Featured Guides
+              Regions &amp; Collections
             </p>
             <ul className="mt-3 space-y-2 text-sm text-slate-600">
-              {DESTINATIONS.slice(0, 6).map((d) => (
-                <li key={d.slug}>
+              <li>
+                <a
+                  href={buildPath(locale, 'best-for')}
+                  onClick={(e) => go(e, buildPath(locale, 'best-for'))}
+                  className="font-medium text-[#1E3A5F] hover:underline"
+                >
+                  All Travel Collections
+                </a>
+              </li>
+              {REGION_HUBS.map((r) => (
+                <li key={r.slug}>
                   <a
-                    href={buildPath(locale, `best-time-to-visit/${d.slug}`)}
-                    onClick={(e) => go(e, buildPath(locale, `best-time-to-visit/${d.slug}`))}
+                    href={buildPath(locale, `region/${r.slug}`)}
+                    onClick={(e) => go(e, buildPath(locale, `region/${r.slug}`))}
                     className="hover:text-[#1E3A5F] transition-colors"
                   >
-                    {d.name}, {d.country}
+                    {r.regionName} ({r.getDestinations().length})
                   </a>
                 </li>
               ))}

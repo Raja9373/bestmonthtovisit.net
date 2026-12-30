@@ -187,3 +187,29 @@ export function buildArticleSchema(
     dateModified: '2026-12-30',
   };
 }
+
+export function buildCollectionSchema(
+  name: string,
+  description: string,
+  path: string,
+  items: { name: string; path: string }[],
+): Record<string, unknown> {
+  const url = `${SITE_URL}${ensureTrailingSlash(path)}`;
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    name,
+    description,
+    url,
+    mainEntity: {
+      '@type': 'ItemList',
+      numberOfItems: items.length,
+      itemListElement: items.map((item, idx) => ({
+        '@type': 'ListItem',
+        position: idx + 1,
+        name: item.name,
+        url: `${SITE_URL}${ensureTrailingSlash(item.path)}`,
+      })),
+    },
+  };
+}

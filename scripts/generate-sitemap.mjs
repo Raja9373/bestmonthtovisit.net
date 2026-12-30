@@ -18,6 +18,15 @@ const MONTHS = [
   'december',
 ];
 const STATIC_PAGES = ['about', 'methodology', 'contact', 'privacy-policy', 'terms'];
+const COLLECTION_SLUGS = [
+  'beach-destinations',
+  'warm-winter-escapes',
+  'budget-friendly-destinations',
+  'cherry-blossom-and-spring',
+  'autumn-foliage-and-culture',
+  'avoid-crowds-shoulder-season',
+];
+const REGION_SLUGS = ['asia', 'europe', 'americas', 'middle-east', 'africa', 'oceania'];
 const FEATURED_COMPARISONS = [
   'bali-vs-bangkok',
   'dubai-vs-singapore',
@@ -67,6 +76,9 @@ function addRoute(routePath, priority, changefreq) {
 addRoute('', '1.0', 'weekly');
 STATIC_PAGES.forEach((p) => addRoute(`${p}/`, '0.5', 'monthly'));
 MONTHS.forEach((m) => addRoute(`where-to-go-in/${m}/`, '0.9', 'monthly'));
+addRoute('best-for/', '0.9', 'monthly');
+COLLECTION_SLUGS.forEach((s) => addRoute(`best-for/${s}/`, '0.9', 'monthly'));
+REGION_SLUGS.forEach((r) => addRoute(`region/${r}/`, '0.9', 'monthly'));
 FEATURED_COMPARISONS.forEach((pair) => addRoute(`compare/${pair}/`, '0.8', 'monthly'));
 
 for (const dest of destinations) {

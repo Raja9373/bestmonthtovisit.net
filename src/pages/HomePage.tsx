@@ -6,6 +6,7 @@ import {
   REGIONS,
   TRENDING_COMPARISONS,
 } from '../data/index.ts';
+import { COLLECTION_HUBS, REGION_HUBS } from '../data/collections.ts';
 import { HERO_IMAGE_URL } from '../data/images.ts';
 import { getCurrentMonthSlug, MONTHS, TARGET_YEAR } from '../i18n/config.ts';
 import { getTranslations } from '../i18n/translations.ts';
@@ -421,6 +422,80 @@ export function HomePage({ locale, unit, onUnitChange, onNavigate }: HomePagePro
               No destinations match those exact filters in {t.months[finderMonth]}. Try broadening budget or weather feel.
             </p>
           )}
+        </div>
+      </section>
+
+      {/* Explore by Vibe & Region */}
+      <section className="mt-14">
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <h2 className="text-2xl font-semibold text-slate-900">
+              Explore by Vibe &amp; Region
+            </h2>
+            <p className="mt-1 text-sm text-slate-600">
+              Jump into curated seasonal collections or browse all 100 destinations by continent.
+            </p>
+          </div>
+          <a
+            href={buildPath(locale, 'best-for')}
+            onClick={(e) => {
+              e.preventDefault();
+              onNavigate(buildPath(locale, 'best-for'));
+            }}
+            className="inline-flex items-center gap-1 text-sm font-medium text-[#1E3A5F] hover:underline whitespace-nowrap shrink-0"
+          >
+            All collections
+            <ArrowRight className="h-4 w-4 rtl:rotate-180" aria-hidden="true" />
+          </a>
+        </div>
+
+        <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          {COLLECTION_HUBS.map((hub) => {
+            const href = buildPath(locale, `best-for/${hub.slug}`);
+            return (
+              <a
+                key={hub.slug}
+                href={href}
+                onClick={(e) => {
+                  e.preventDefault();
+                  onNavigate(href);
+                }}
+                className="group flex items-center justify-between rounded-lg border border-slate-200 bg-white px-4 py-3.5 text-sm transition-colors hover:border-[#1E3A5F]/50"
+              >
+                <div className="min-w-0">
+                  <div className="font-semibold text-slate-900 group-hover:text-[#1E3A5F]">
+                    {hub.label}
+                  </div>
+                  <div className="mt-0.5 truncate text-xs text-slate-500">
+                    {hub.getDestinations().length} destinations
+                  </div>
+                </div>
+                <ArrowRight
+                  className="h-4 w-4 shrink-0 text-slate-400 transition-transform group-hover:translate-x-0.5 group-hover:text-[#1E3A5F] rtl:rotate-180"
+                  aria-hidden="true"
+                />
+              </a>
+            );
+          })}
+        </div>
+
+        <div className="mt-4 flex flex-wrap gap-2">
+          {REGION_HUBS.map((region) => {
+            const href = buildPath(locale, `region/${region.slug}`);
+            return (
+              <a
+                key={region.slug}
+                href={href}
+                onClick={(e) => {
+                  e.preventDefault();
+                  onNavigate(href);
+                }}
+                className="rounded-md border border-slate-200 bg-white px-3.5 py-2 text-xs font-medium text-slate-700 transition-colors hover:border-[#1E3A5F] hover:text-[#1E3A5F]"
+              >
+                {region.regionName} ({region.getDestinations().length})
+              </a>
+            );
+          })}
         </div>
       </section>
 

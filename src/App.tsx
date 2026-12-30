@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { getDestinationBySlug } from './data/index.ts';
+import { getCollectionHub, getRegionHub } from './data/collections.ts';
 import { getCurrentMonthSlug, isValidLocale, isValidMonth, LOCALE_MAP } from './i18n/config.ts';
 import type { LocaleCode, RouteMatch, TempUnit } from './types/travel.ts';
 import { buildPath } from './utils/scoring.ts';
@@ -12,6 +13,8 @@ import { DestinationPillarPage } from './pages/DestinationPillarPage.tsx';
 import { DestinationMonthPage } from './pages/DestinationMonthPage.tsx';
 import { MonthHubPage } from './pages/MonthHubPage.tsx';
 import { ComparePage } from './pages/ComparePage.tsx';
+import { BestForIndexPage } from './pages/BestForIndexPage.tsx';
+import { CuratedHubPage } from './pages/CuratedHubPage.tsx';
 import { StaticPolicyPage } from './pages/StaticPolicyPage.tsx';
 
 function parseRoute(pathname: string): { match: RouteMatch; unlocalizedPath: string } {
@@ -61,6 +64,23 @@ function parseRoute(pathname: string): { match: RouteMatch; unlocalizedPath: str
         unlocalizedPath,
       };
     }
+  }
+
+  if (rest[0] === 'best-for') {
+    if (rest.length === 1) {
+      return { match: { locale, page: 'best-for-index' }, unlocalizedPath };
+    }
+    return {
+      match: { locale, page: 'best-for', collectionSlug: rest[1] },
+      unlocalizedPath,
+    };
+  }
+
+  if (rest[0] === 'region' && rest.length >= 2) {
+    return {
+      match: { locale, page: 'region', regionSlug: rest[1] },
+      unlocalizedPath,
+    };
   }
 
   if (
@@ -223,6 +243,40 @@ export default function App() {
             onNavigate={handleNavigate}
           />
         );
+      case 'best-for-index':
+        return (
+          <BestForIndexPage locale={match.locale} onNavigate={handleNavigate} />
+        );
+      case 'best-for': {
+        const hub = getCollectionHub(match.collectionSlug);
+        if (!hub) {
+          return <NotFoundView locale={match.locale} onNavigate={handleNavigate} />;
+        }
+        return (
+          <CuratedHubPage
+            hub={hub}
+            locale={match.locale}
+            unit={unit}
+            onUnitChange={handleUnitChange}
+            onNavigate={handleNavigate}
+          />
+        );
+      }
+      case 'region': {
+        const hub = getRegionHub(match.regionSlug);
+        if (!hub) {
+          return <NotFoundView locale={match.locale} onNavigate={handleNavigate} />;
+        }
+        return (
+          <CuratedHubPage
+            hub={hub}
+            locale={match.locale}
+            unit={unit}
+            onUnitChange={handleUnitChange}
+            onNavigate={handleNavigate}
+          />
+        );
+      }
       case 'about':
       case 'methodology':
       case 'contact':

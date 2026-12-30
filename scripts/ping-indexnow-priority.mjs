@@ -99,7 +99,15 @@ function buildPriorityQueue(sitemapSet) {
     add('pillars', url);
   }
 
-  // 5. Trust / methodology pages (/en/methodology/, /en/about/)
+  // 5. Curated /best-for/ and /region/ hub pages (/en/...)
+  const enHubs = [...sitemapSet]
+    .filter((url) => /^https:\/\/www\.bestmonthtovisit\.net\/en\/(best-for\/([^/]+\/)?|region\/[^/]+\/)$/.test(url))
+    .sort();
+  for (const url of enHubs) {
+    add('trust', url);
+  }
+
+  // 6. Trust / methodology pages (/en/methodology/, /en/about/)
   add('trust', `${ORIGIN}/en/methodology/`);
   add('trust', `${ORIGIN}/en/about/`);
 
