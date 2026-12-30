@@ -19,7 +19,7 @@ const TITLE = 'Best Destinations by Season & Style 2027 | Travel Hubs';
 const DESC =
   'Browse curated 2027 travel collections covering beaches, warm winter escapes, budget-friendly cities, spring blossoms, autumn foliage, and world regions.';
 const QA =
-  'Filter our 100-destination climate dataset by travel goal: browse six seasonal and style collections (beach sea temps, warm winter sun, lowest daily budgets, cherry blossoms, autumn culture, and crowd-free shoulder windows) plus six regional pillar hubs spanning Asia, Europe, Americas, Middle East, Africa, and Oceania.';
+  'Filter our 150-destination climate dataset by travel goal: browse six seasonal and style collections (beach sea temps, warm winter sun, lowest daily budgets, cherry blossoms, autumn culture, and crowd-free shoulder windows) plus six regional pillar hubs spanning Asia, Europe, Americas, Middle East, Africa, and Oceania.';
 
 export const BestForIndexPage: React.FC<BestForIndexPageProps> = ({ locale, onNavigate }) => {
   const t = getTranslations(locale);

@@ -24,11 +24,11 @@ interface HomePageProps {
   onNavigate: (path: string) => void;
 }
 
-const HOME_TITLE = 'Best Month to Visit 2027: 100 Destinations Climate Guide';
+const HOME_TITLE = 'Best Month to Visit 2027: 150 Destinations Climate Guide';
 const HOME_DESC =
-  'Compare monthly weather, rainfall, sea temperatures, crowd levels, and travel budgets across 100 global destinations for 2027. Free climate planner.';
+  'Compare monthly weather, rainfall, sea temperatures, crowd levels, and travel budgets across 150 global destinations for 2027. Free climate planner.';
 const HOME_QA =
-  'Choose your ideal travel window across 100 global destinations by balancing historical daytime temperatures, rainfall, sea warmth, crowd indexes, and daily budgets. Explore twelve global month hubs, thirty side-by-side destination comparisons, and thirteen curated seasonal and regional guides updated for 2027.';
+  'Choose your ideal travel window across 150 global destinations by balancing historical daytime temperatures, rainfall, sea warmth, crowd indexes, and daily budgets. Explore twelve global month hubs, forty side-by-side destination comparisons, and thirteen curated seasonal and regional guides updated for 2027.';
 
 const HOME_FAQS: FAQItem[] = [
   {
@@ -37,7 +37,7 @@ const HOME_FAQS: FAQItem[] = [
   },
   {
     q: 'How many destinations and monthly climate records are included?',
-    a: 'The atlas covers 100 global destinations with 1,200 complete monthly records, 30 head-to-head comparison presets, 12 global month hubs, and 13 curated seasonal and regional collections.',
+    a: 'The atlas covers 150 global destinations with 1,800 complete monthly records, 40 head-to-head comparison presets, 12 global month hubs, and 13 curated seasonal and regional collections.',
   },
   {
     q: 'Are crowd and budget indexes tailored by month?',
@@ -107,11 +107,11 @@ export const HomePage: React.FC<HomePageProps> = ({ locale, unit, onNavigate }) 
           </div>
 
           <div className="mt-4 flex flex-wrap gap-x-3 gap-y-1 font-mono text-xs text-slate-200">
-            <span>100 destinations</span>
+            <span>150 destinations</span>
             <span aria-hidden="true">·</span>
-            <span>1,200 monthly records</span>
+            <span>1,800 monthly records</span>
             <span aria-hidden="true">·</span>
-            <span>30 comparisons</span>
+            <span>40 comparisons</span>
             <span aria-hidden="true">·</span>
             <span>13 curated hubs</span>
           </div>
@@ -232,7 +232,7 @@ export const HomePage: React.FC<HomePageProps> = ({ locale, unit, onNavigate }) 
                   regionFilter === 'all' ? 'bg-slate-900 text-white' : 'border border-slate-200 bg-white text-slate-700'
                 }`}
               >
-                All (100)
+                All (150)
               </button>
               {ALL_REGION_SLUGS.map((r) => (
                 <button

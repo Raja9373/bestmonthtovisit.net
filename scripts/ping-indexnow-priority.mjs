@@ -3,7 +3,7 @@ import path from 'node:path';
 
 const HOST = 'www.bestmonthtovisit.net';
 const SITE_ORIGIN = `https://${HOST}`;
-const SITEMAP_PATH = path.resolve(process.cwd(), 'public/sitemap.xml');
+const SITEMAP_INDEX_PATH = path.resolve(process.cwd(), 'public/sitemap.xml');
 const INDEXNOW_ENDPOINT = 'https://api.indexnow.org/indexnow';
 const BATCH_SIZE = 100;
 const RATE_LIMIT_DELAY_MS = 1000;
@@ -24,16 +24,33 @@ const COLLECTIONS = [
 const REGIONS = ['asia', 'europe', 'americas', 'middle-east', 'africa', 'oceania'];
 
 function extractSitemapUrls() {
-  if (!fs.existsSync(SITEMAP_PATH)) {
-    throw new Error(`Sitemap not found at ${SITEMAP_PATH}. Run "node scripts/generate-sitemap.mjs" first.`);
+  if (!fs.existsSync(SITEMAP_INDEX_PATH)) {
+    throw new Error(`Sitemap index not found at ${SITEMAP_INDEX_PATH}. Run "node scripts/generate-sitemap.mjs" first.`);
   }
-  const xml = fs.readFileSync(SITEMAP_PATH, 'utf8');
-  const locMatches = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1].trim());
+  const indexXml = fs.readFileSync(SITEMAP_INDEX_PATH, 'utf8');
   const valid = new Set();
-  for (const url of locMatches) {
-    if (url.startsWith(`${SITE_ORIGIN}/`) && url.endsWith('/')) {
-      valid.add(url);
+
+  if (indexXml.includes('<sitemapindex')) {
+    const childUrls = [...indexXml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1].trim());
+    for (const childUrl of childUrls) {
+      const m = childUrl.match(/^https:\/\/www\.bestmonthtovisit\.net\/(sitemaps\/sitemap-[a-z]{2}\.xml)$/);
+      if (!m) continue;
+      const childPath = path.resolve(process.cwd(), 'public', m[1]);
+      if (!fs.existsSync(childPath)) {
+        throw new Error(`Referenced child sitemap missing: public/${m[1]}`);
+      }
+      const childXml = fs.readFileSync(childPath, 'utf8');
+      for (const loc of childXml.matchAll(/<loc>([^<]+)<\/loc>/g)) {
+        const u = loc[1].trim();
+        if (u.startsWith(`${SITE_ORIGIN}/`) && u.endsWith('/')) valid.add(u);
+      }
     }
+    return valid;
+  }
+
+  for (const loc of indexXml.matchAll(/<loc>([^<]+)<\/loc>/g)) {
+    const u = loc[1].trim();
+    if (u.startsWith(`${SITE_ORIGIN}/`) && u.endsWith('/')) valid.add(u);
   }
   return valid;
 }
@@ -60,7 +77,7 @@ function buildPriorityQueue(validUrls) {
     }
   }
 
-  // 3. All 30 /compare/ preset pages across 12 locales, English first (360)
+  // 3. All 40 /compare/ preset pages across 12 locales, English first (480)
   for (const url of validUrls) {
     if (url.startsWith(`${SITE_ORIGIN}/en/compare/`)) add(url);
   }
@@ -71,7 +88,7 @@ function buildPriorityQueue(validUrls) {
     }
   }
 
-  // 4. All 100 English destination pillar pages (100)
+  // 4. All 150 English destination pillar pages (150)
   for (const url of validUrls) {
     const match = url.match(/^https:\/\/www\.bestmonthtovisit\.net\/en\/best-time-to-visit\/([a-z0-9-]+)\/$/);
     if (match) add(url);
@@ -98,7 +115,7 @@ async function main() {
   const priorityUrls = buildPriorityQueue(validUrls);
 
   if (process.argv.includes('--dry-run')) {
-    console.log(`Dry run: ${priorityUrls.length} priority URLs ready for IndexNow submission.`);
+    console.log(`Dry run: ${priorityUrls.length} priority URLs ready from ${validUrls.size} indexed sitemap URLs.`);
     return;
   }
 

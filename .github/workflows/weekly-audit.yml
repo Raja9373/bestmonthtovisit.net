@@ -43,9 +43,9 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          if ! git diff --quiet public/sitemap.xml; then
-            git add public/sitemap.xml
-            git commit -m "chore(seo): refresh weekly sitemap.xml"
+          if ! git diff --quiet public/sitemap.xml public/sitemaps/; then
+            git add public/sitemap.xml public/sitemaps/
+            git commit -m "chore(seo): refresh weekly sitemap index & locale sitemaps"
             git push
           fi
 

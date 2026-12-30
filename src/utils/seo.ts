@@ -88,7 +88,7 @@ export function applySeoHead(config: SeoConfig): void {
       '@id': `${SITE_URL}/#organization`,
       name: SITE_NAME,
       url: `${SITE_URL}/en/`,
-      description: 'Global monthly travel climate, rainfall, crowd, and budget planner across 100 destinations.',
+      description: 'Global monthly travel climate, rainfall, crowd, and budget planner across 150 destinations.',
     },
   ];
 

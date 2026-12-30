@@ -28,7 +28,7 @@ export const MonthHubPage: React.FC<MonthHubPageProps> = ({
   const ranked = useMemo(() => getDestinationsRankedByMonth(month), [month]);
   const top5 = ranked.slice(0, 5).map((r) => r.destination.name).join(', ');
 
-  const qa = `The highest-rated places to visit in ${mLabel} 2027 include ${top5}, all scoring above ${ranked[4]?.data.comfortScore || 80}/100 on our Travel Comfort Score. Compare all 100 global destinations below by daytime high temperatures, monthly rainfall, crowd index, and estimated daily travel budget.`;
+  const qa = `The highest-rated places to visit in ${mLabel} 2027 include ${top5}, all scoring above ${ranked[4]?.data.comfortScore || 80}/100 on our Travel Comfort Score. Compare all 150 global destinations below by daytime high temperatures, monthly rainfall, crowd index, and estimated daily travel budget.`;
 
   const faqs: FAQItem[] = [
     {
@@ -46,10 +46,10 @@ export const MonthHubPage: React.FC<MonthHubPageProps> = ({
   ];
 
   useEffect(() => {
-    const title = `Where to Go in ${mLabel} 2027: Top 100 Destinations`.slice(0, 62);
-    const desc = `Ranked 100 global destinations for ${mLabel} 2027 by Travel Comfort Score, rainfall, sea warmth, crowds, and budget. Top picks: ${top5}.`.slice(0, 158);
+    const title = `Where to Go in ${mLabel} 2027: Top 150 Destinations`.slice(0, 62);
+    const desc = `Ranked 150 global destinations for ${mLabel} 2027 by Travel Comfort Score, rainfall, sea warmth, crowds, and budget. Top picks: ${top5}.`.slice(0, 158);
     applySeoHead({
-      title: title.length >= 50 ? title : `Best Places to Visit in ${mLabel} 2027 | Top 100 Ranked`.slice(0, 62),
+      title: title.length >= 50 ? title : `Best Places to Visit in ${mLabel} 2027 | Top 150 Ranked`.slice(0, 62),
       description: desc.length >= 140 ? desc : `${desc} Free monthly climate planner.`.slice(0, 158),
       locale,
       subpath: `where-to-go-in/${month}`,

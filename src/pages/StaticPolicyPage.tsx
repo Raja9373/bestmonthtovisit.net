@@ -19,10 +19,10 @@ const STATIC_META: Record<
   about: {
     title: 'About bestmonthtovisit.net (2027) | Climate Travel Atlas',
     description:
-      'Learn how bestmonthtovisit.net compiles 1,200 monthly climate, rainfall, sea temperature, crowd, and budget records across 100 destinations in 12 languages.',
+      'Learn how bestmonthtovisit.net compiles 1,800 monthly climate, rainfall, sea temperature, crowd, and budget records across 150 destinations in 12 languages.',
     heading: 'About bestmonthtovisit.net',
     paragraphs: [
-      'bestmonthtovisit.net is a fast, static travel climate atlas covering 100 high-traffic global destinations with 1,200 structured monthly records, 30 comparison presets, and 13 curated seasonal and regional hubs.',
+      'bestmonthtovisit.net is a fast, static travel climate atlas covering 150 high-traffic global destinations with 1,800 structured monthly records, 40 comparison presets, and 13 curated seasonal and regional hubs.',
       'Our mission is simple: replace vague "visit in spring" advice with crisp side-by-side numbers—daytime highs, overnight lows, monthly rainfall, sea warmth, UV index, daylight hours, crowd indexes, and daily budgets.',
     ],
   },

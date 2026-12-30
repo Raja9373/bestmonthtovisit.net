@@ -31,6 +31,16 @@ export const COMPARE_PRESETS: ComparePreset[] = [
   { slug: 'cairo-vs-marrakech', slugA: 'cairo', slugB: 'marrakech', label: 'Cairo vs Marrakech', focus: 'Dry heat avoidance and ideal winter sightseeing' },
   { slug: 'zanzibar-vs-mauritius', slugA: 'zanzibar', slugB: 'mauritius', label: 'Zanzibar vs Mauritius', focus: 'Indian Ocean dry seasons and cyclone avoidance' },
   { slug: 'stockholm-vs-copenhagen', slugA: 'stockholm', slugB: 'copenhagen', label: 'Stockholm vs Copenhagen', focus: 'Nordic midnight daylight vs winter twilight' },
+  { slug: 'shimla-vs-manali', slugA: 'shimla', slugB: 'manali', label: 'Shimla vs Manali', focus: 'Colonial ridge chill vs Beas valley mountain peaks' },
+  { slug: 'palawan-vs-boracay', slugA: 'palawan', slugB: 'boracay', label: 'Palawan vs Boracay', focus: 'Limestone lagoons vs powdery White Beach sunsets' },
+  { slug: 'porto-vs-lisbon', slugA: 'porto', slugB: 'lisbon', label: 'Porto vs Lisbon', focus: 'Northern Douro rain vs southern Atlantic sunshine' },
+  { slug: 'mykonos-vs-santorini', slugA: 'mykonos', slugB: 'santorini', label: 'Mykonos vs Santorini', focus: 'Aegean beach breezes vs caldera sunset crowds' },
+  { slug: 'okinawa-vs-bali', slugA: 'okinawa', slugB: 'bali', label: 'Okinawa vs Bali', focus: 'Subtropical typhoon window vs dry southern monsoon' },
+  { slug: 'tulum-vs-playa-del-carmen', slugA: 'tulum', slugB: 'playa-del-carmen', label: 'Tulum vs Playa del Carmen', focus: 'Cenote dry seasons along Mexico’s Riviera Maya' },
+  { slug: 'busan-vs-seoul', slugA: 'busan', slugB: 'seoul', label: 'Busan vs Seoul', focus: 'Coastal autumn mildness vs inland winter freezes' },
+  { slug: 'oslo-vs-bergen', slugA: 'oslo', slugB: 'bergen', label: 'Oslo vs Bergen', focus: 'Eastern dry summers vs dramatic western fjord rain' },
+  { slug: 'split-vs-dubrovnik', slugA: 'split', slugB: 'dubrovnik', label: 'Split vs Dubrovnik', focus: 'Island-hopping weather and Dalmatian crowd gaps' },
+  { slug: 'adelaide-vs-melbourne', slugA: 'adelaide', slugB: 'melbourne', label: 'Adelaide vs Melbourne', focus: 'Drier wine-country summers vs southern swings' },
 ];
 
 export const CURATED_COLLECTIONS: CuratedCollection[] = [
@@ -129,24 +139,24 @@ export const REGION_META: Record<
 > = {
   asia: {
     name: 'Asia',
-    seoTitle: 'Best Month to Visit Asia 2027: 32 Destinations Compared',
-    seoDescription: 'Plan Asia travel across 32 destinations with monthly monsoon, temperature, cherry blossom, crowd, and budget charts covering East, South, and SE Asia.',
+    seoTitle: 'Best Month to Visit Asia 2027: 48 Destinations Compared',
+    seoDescription: 'Plan Asia travel across 48 destinations with monthly monsoon, temperature, cherry blossom, crowd, and budget charts covering East, South, and SE Asia.',
     quickAnswer: 'Asia spans distinct monsoon and four-season zones: visit Japan and Korea in April or October–November, Thailand’s Andaman Coast and India from November through March, and Bali or Koh Samui from May through September for dry skies, moderate heat, and peak travel comfort.',
     intro: 'From temperate Japanese seasons and Himalayan foothills to tropical Indian Ocean islands, timing your Asia trip around regional monsoon shifts makes all the difference.',
   },
   europe: {
     name: 'Europe',
-    seoTitle: 'Best Month to Visit Europe 2027: 30 Cities & Coasts',
-    seoDescription: 'Compare weather, rainfall, sea temps, crowds, and hotel prices across 30 European destinations from Lisbon and Paris to Santorini, Prague, and Iceland.',
+    seoTitle: 'Best Month to Visit Europe 2027: 44 Cities & Coasts',
+    seoDescription: 'Compare weather, rainfall, sea temps, crowds, and hotel prices across 44 European destinations from Lisbon and Paris to Santorini, Oslo, and Malta.',
     quickAnswer: 'The ideal overall window for Europe is May–June and September–early October, when highs stay comfortable (20–27°C / 68–81°F) with long daylight and lighter crowds than July–August. Mediterranean coasts stay warm for swimming into October, while Northern Europe peaks in June–August.',
     intro: 'Compare Mediterranean beaches, Alpine valleys, Central European capitals, and Nordic summers month by month to balance sunshine against peak-season congestion.',
   },
   americas: {
     name: 'Americas',
-    seoTitle: 'Best Month to Visit the Americas 2027: 19 Top Guides',
-    seoDescription: 'Compare monthly climate, hurricane windows, ski peaks, crowds, and budgets across 19 destinations in North, Central, and South America for 2027.',
-    quickAnswer: 'The Americas flip seasons across the equator: visit Caribbean beaches, Mexico, Miami, and Costa/Peru highlands during dry months (December–April or May–September for Cusco), North American cities in May–June or September–October, and Rio or Buenos Aires from October through April.',
-    intro: 'Navigate Caribbean dry windows, Pacific Northwest rainfall, Rocky Mountain alpine peaks, and inverted South American seasons across 19 curated guides.',
+    seoTitle: 'Best Month to Visit the Americas 2027: 29 Top Guides',
+    seoDescription: 'Compare monthly climate, hurricane windows, ski peaks, crowds, and budgets across 29 destinations in North, Central, and South America for 2027.',
+    quickAnswer: 'The Americas flip seasons across the equator: visit Caribbean beaches, Mexico, Miami, and Peru highlands during dry months (December–April or May–September for Cusco), North American cities in May–June or September–October, and Patagonia or Rio from October through April.',
+    intro: 'Navigate Caribbean dry windows, Pacific Northwest rainfall, Patagonian glacier treks, and inverted South American seasons across 29 curated guides.',
   },
   'middle-east': {
     name: 'Middle East',
@@ -157,17 +167,17 @@ export const REGION_META: Record<
   },
   africa: {
     name: 'Africa',
-    seoTitle: 'Best Month to Visit Africa 2027: 7 Destinations Guide',
-    seoDescription: 'Compare monthly dry seasons, wildlife safari windows, sea temperatures, and budgets across Cape Town, Marrakech, Cairo, Nairobi, Zanzibar, and islands.',
-    quickAnswer: 'Africa’s top destinations split between dry safari seasons and Mediterranean/desert warmth: visit Cairo and Marrakech in October–April, Cape Town in November–March, Nairobi and Zanzibar in June–October, and Mauritius or Seychelles during calm transition months (May and October).',
-    intro: 'Time your safari drives, coastal lagoon dives, and desert souk walks around dry-season clarity across seven iconic African and Indian Ocean destinations.',
+    seoTitle: 'Best Month to Visit Africa 2027: 14 Destinations Guide',
+    seoDescription: 'Compare monthly dry seasons, wildlife safari windows, sea temperatures, and budgets across Serengeti, Victoria Falls, Cairo, Marrakech, and islands.',
+    quickAnswer: 'Africa’s top destinations split between dry safari seasons and Red Sea warmth: visit Cairo, Luxor, Sharm El Sheikh, and Marrakech in October–April, Cape Town in November–March, Serengeti and Victoria Falls in June–October, and Mauritius or Seychelles in May and October.',
+    intro: 'Time your safari drives, waterfall sprays, Red Sea dives, and desert souk walks around dry-season clarity across fourteen iconic African destinations.',
   },
   oceania: {
     name: 'Oceania',
-    seoTitle: 'Best Month to Visit Oceania 2027: 7 Island & City Guides',
-    seoDescription: 'Plan Australia, New Zealand, Fiji, and Bora Bora travel with monthly climate, cyclone-safe windows, sea warmth, and crowd calendars for 2027.',
-    quickAnswer: 'In Oceania, southern summers run December through February—ideal for Sydney, Melbourne, Perth, and Auckland—while Queenstown peaks in both summer (hiking) and July–August (skiing). Tropical South Pacific islands like Fiji and Bora Bora shine driest from May through October.',
-    intro: 'Balance Southern Hemisphere summer heat, South Island alpine seasons, and dry South Pacific trade winds across Australia, New Zealand, and Polynesia.',
+    seoTitle: 'Best Month to Visit Oceania 2027: 10 Island & City Guides',
+    seoDescription: 'Plan Australia, New Zealand, Fiji, and Bora Bora travel with monthly climate, cyclone-safe windows, sea warmth, and crowd calendars across 10 guides.',
+    quickAnswer: 'In Oceania, southern summers run December through February—ideal for Sydney, Melbourne, Adelaide, Brisbane, Perth, and Auckland—while Queenstown and Rotorua shine in autumn and winter. Tropical South Pacific islands like Fiji and Bora Bora stay driest from May through October.',
+    intro: 'Balance Southern Hemisphere summer heat, geothermal North Island valleys, and dry South Pacific trade winds across Australia, New Zealand, and Polynesia.',
   },
 };
 

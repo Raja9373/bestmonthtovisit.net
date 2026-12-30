@@ -39,6 +39,23 @@ export default defineConfig(() => {
         '@': path.resolve(__dirname, '.'),
       },
     },
+    build: {
+      rolldownOptions: {
+        output: {
+          codeSplitting: {
+            groups: [
+              {name: 'vendor', test: /node_modules/},
+              {name: 'data-asia', test: /src\/data\/regions\/asia\.json$/},
+              {name: 'data-europe', test: /src\/data\/regions\/europe\.json$/},
+              {name: 'data-americas', test: /src\/data\/regions\/americas\.json$/},
+              {name: 'data-middle-east', test: /src\/data\/regions\/middle-east\.json$/},
+              {name: 'data-africa', test: /src\/data\/regions\/africa\.json$/},
+              {name: 'data-oceania', test: /src\/data\/regions\/oceania\.json$/},
+            ],
+          },
+        },
+      },
+    },
     server: {
       // HMR is disabled in AI Studio via DISABLE_HMR env var.
       // Do not modify—file watching is disabled to prevent flickering during agent edits.

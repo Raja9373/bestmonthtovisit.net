@@ -47,7 +47,7 @@ export const Footer: React.FC<FooterProps> = ({ locale, onNavigate }) => {
               </span>
             </a>
             <p className="mt-3 text-xs leading-relaxed text-slate-600">
-              100 destinations, 1,200 monthly climate records, 30 comparison presets, and 13 curated hubs across 12 languages.
+              150 destinations, 1,800 monthly climate records, 40 comparison presets, and 13 curated hubs across 12 languages.
             </p>
           </div>
 
@@ -84,7 +84,7 @@ export const Footer: React.FC<FooterProps> = ({ locale, onNavigate }) => {
 
         <div className="mt-10 flex flex-col items-start justify-between gap-2 border-t border-slate-200 pt-6 text-xs text-slate-500 sm:flex-row sm:items-center">
           <p>© 2027 bestmonthtovisit.net. All rights reserved.</p>
-          <p className="font-mono">100 Destinations · 1,200 Monthly Records · 16,332 Sitemap URLs</p>
+          <p className="font-mono">150 Destinations · 1,800 Monthly Records · 24,252 Sitemap URLs</p>
         </div>
       </div>
     </footer>
