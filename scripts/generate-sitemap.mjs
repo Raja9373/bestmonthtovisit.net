@@ -16,8 +16,8 @@ const COLLECTIONS = [
   'autumn-foliage-and-culture',
   'avoid-crowds-shoulder-season',
 ];
-const STATIC_PAGES = ['about', 'methodology', 'contact', 'privacy-policy', 'terms'];
-const LAST_MOD = '2027-01-01';
+const STATIC_PAGES = ['about', 'methodology', 'editorial-policy', 'contact', 'privacy-policy', 'terms'];
+const LAST_MOD = new Date().toISOString().slice(0, 10);
 
 function escapeXml(value) {
   return String(value)

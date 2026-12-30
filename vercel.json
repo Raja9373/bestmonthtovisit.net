@@ -41,11 +41,17 @@
       "headers": [
         { "key": "Cache-Control", "value": "public, max-age=3600, s-maxage=86400" }
       ]
+    },
+    {
+      "source": "/(og-image.jpg|favicon.svg|favicon.ico)",
+      "headers": [
+        { "key": "Cache-Control", "value": "public, max-age=604800, s-maxage=2592000" }
+      ]
     }
   ],
   "rewrites": [
     {
-      "source": "/((?!assets/|sitemaps/|favicon\\.ico|robots\\.txt|sitemap\\.xml|ads\\.txt|[a-zA-Z0-9_-]+\\.txt$).*)",
+      "source": "/((?!assets/|sitemaps/|favicon\\.ico|favicon\\.svg|og-image\\.jpg|robots\\.txt|sitemap\\.xml|ads\\.txt|[a-zA-Z0-9_-]+\\.txt$).*)",
       "destination": "/index.html"
     }
   ]

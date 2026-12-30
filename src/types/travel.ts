@@ -126,6 +126,7 @@ export interface CuratedCollection {
 export type StaticPageKey =
   | 'about'
   | 'methodology'
+  | 'editorial-policy'
   | 'contact'
   | 'privacy-policy'
   | 'terms';

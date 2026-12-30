@@ -49,6 +49,9 @@ jobs:
             git push
           fi
 
+      - name: Run automated SEO, link graph & freshness audit
+        run: node scripts/seo-audit.mjs
+
       - name: Verify launch SEO & routing invariants
         run: node scripts/verify-launch.mjs
 

@@ -136,6 +136,25 @@ function main() {
     adsOk ? `Contains ${EXPECTED_ADS_PUB}` : `Missing ${EXPECTED_ADS_PUB}`
   );
 
+  // 4b. Verify static social/icon assets & no future lastmod
+  const todayUtc = new Date().toISOString().slice(0, 10);
+  const lastMods = [...indexXml.matchAll(/<lastmod>(\d{4}-\d{2}-\d{2})<\/lastmod>/g)].map((m) => m[1]);
+  const futureCount = lastMods.filter((d) => d > todayUtc).length;
+  check(
+    'Sitemap lastmod dates are not in the future',
+    futureCount === 0 && lastMods.length > 0,
+    futureCount === 0 ? `All ${lastMods.length} <= ${todayUtc}` : `${futureCount} future dates found`
+  );
+
+  const hasIconsAndOg =
+    fs.existsSync(path.resolve(process.cwd(), 'public/favicon.svg')) &&
+    fs.existsSync(path.resolve(process.cwd(), 'public/og-image.jpg'));
+  check(
+    'Static favicon.svg & og-image.jpg present',
+    hasIconsAndOg,
+    hasIconsAndOg ? 'Present in public/' : 'Missing favicon.svg or og-image.jpg'
+  );
+
   // 5. Verify vercel.json
   const vercel = JSON.parse(readText('vercel.json'));
   check(

@@ -55,7 +55,7 @@ export const Footer: React.FC<FooterProps> = ({ locale, onNavigate }) => {
             <h3 className="font-sans text-xs font-semibold uppercase tracking-wider text-slate-900">{t.footerHubs}</h3>
             <ul className="mt-3 space-y-2">
               <li>{link(buildPath(locale, 'best-for'), 'All Curated Collections')}</li>
-              {CURATED_COLLECTIONS.slice(0, 5).map((c) => (
+              {CURATED_COLLECTIONS.map((c) => (
                 <li key={c.slug}>{link(buildPath(locale, `best-for/${c.slug}`), c.shortTitle)}</li>
               ))}
             </ul>
@@ -75,6 +75,7 @@ export const Footer: React.FC<FooterProps> = ({ locale, onNavigate }) => {
             <ul className="mt-3 space-y-2">
               <li>{link(buildPath(locale, 'about'), 'About Us')}</li>
               <li>{link(buildPath(locale, 'methodology'), 'Methodology')}</li>
+              <li>{link(buildPath(locale, 'editorial-policy'), 'Editorial Policy')}</li>
               <li>{link(buildPath(locale, 'contact'), 'Contact')}</li>
               <li>{link(buildPath(locale, 'privacy-policy'), 'Privacy Policy')}</li>
               <li>{link(buildPath(locale, 'terms'), 'Terms of Use')}</li>
@@ -83,8 +84,8 @@ export const Footer: React.FC<FooterProps> = ({ locale, onNavigate }) => {
         </div>
 
         <div className="mt-10 flex flex-col items-start justify-between gap-2 border-t border-slate-200 pt-6 text-xs text-slate-500 sm:flex-row sm:items-center">
-          <p>© 2027 bestmonthtovisit.net. All rights reserved.</p>
-          <p className="font-mono">150 Destinations · 1,800 Monthly Records · 24,252 Sitemap URLs</p>
+          <p>© 2026–2027 bestmonthtovisit.net. All rights reserved.</p>
+          <p className="font-mono">150 Destinations · 1,800 Monthly Records · 24,264 Sitemap URLs</p>
         </div>
       </div>
     </footer>

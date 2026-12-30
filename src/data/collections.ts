@@ -122,7 +122,7 @@ export const CURATED_COLLECTIONS: CuratedCollection[] = [
     title: 'Avoid Crowds: Best Shoulder-Season Windows 2027',
     shortTitle: 'Avoid Crowds',
     seoTitle: 'Best Shoulder Season Destinations 2027: Beat the Crowds',
-    seoDescription: 'Find hidden shoulder-season sweet spots across 100 destinations where Travel Comfort Scores stay high while crowd and price indexes drop sharply.',
+    seoDescription: 'Find hidden shoulder-season sweet spots across 150 destinations where Travel Comfort Scores stay high while crowd and price indexes drop sharply.',
     quickAnswer: 'Shoulder season offers the highest reward-to-crowd ratio in global travel: destinations like Dubrovnik, Santorini, Amalfi Coast, Florence, Venice, Banff, and Queenstown preserve pleasant weather in May, June, September, or October while crowd indexes fall 20–40 points below summer peaks.',
     description: 'Destinations featuring standout shoulder-season windows with strong weather scores and meaningfully lighter crowds.',
     faqs: [

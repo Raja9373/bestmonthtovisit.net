@@ -15,10 +15,11 @@ import { HomePage } from './pages/HomePage';
 import { MonthHubPage } from './pages/MonthHubPage';
 import { StaticPolicyPage } from './pages/StaticPolicyPage';
 import { CollectionSlug, LocaleCode, RegionSlug, RouteMatch, StaticPageKey } from './types/travel';
+import { initAnalytics, trackPageView } from './utils/analytics';
 import { TempUnit, buildPath } from './utils/scoring';
 import { applySeoHead } from './utils/seo';
 
-const STATIC_KEYS: StaticPageKey[] = ['about', 'methodology', 'contact', 'privacy-policy', 'terms'];
+const STATIC_KEYS: StaticPageKey[] = ['about', 'methodology', 'editorial-policy', 'contact', 'privacy-policy', 'terms'];
 
 function parseRoute(pathname: string): RouteMatch {
   const clean = pathname.replace(/\/+/g, '/').replace(/^\/|\/$/g, '');
@@ -129,9 +130,14 @@ export function App() {
   const loc = getLocaleConfig(route.locale);
 
   useEffect(() => {
+    initAnalytics();
+  }, []);
+
+  useEffect(() => {
     document.documentElement.lang = loc.hreflang;
     document.documentElement.dir = loc.dir;
-  }, [loc]);
+    trackPageView(window.location.pathname, document.title, route.locale);
+  }, [loc, pathname, route.locale]);
 
   const handleUnitChange = useCallback((u: TempUnit) => {
     setUnit(u);

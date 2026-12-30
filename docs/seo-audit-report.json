@@ -1,0 +1,30 @@
+{
+  "generatedAt": "2026-12-30T13:40:45.285Z",
+  "todayUtc": "2026-12-30",
+  "counts": {
+    "destinations": 150,
+    "monthlyRecords": 1800,
+    "comparePresets": 40,
+    "curatedCollections": 6,
+    "regions": 6,
+    "staticPages": 6,
+    "routesPerLocale": 2022
+  },
+  "checks": {
+    "duplicateSlugs": 0,
+    "duplicateTitles": 0,
+    "duplicateDescs": 0,
+    "titleOutOfRange": 0,
+    "descOutOfRange": 0,
+    "qaOutOfRange": 0,
+    "badBounds": 0,
+    "brokenCompareRefs": 0,
+    "orphanRoutes": 0,
+    "futureDates": 0,
+    "destinationsWithoutComparePreset": 79
+  },
+  "issues": [],
+  "warnings": [
+    "Non-English locales currently localize navigation, hero, labels, and homepage SEO meta; destination body prose, Quick Answers, FAQs, and month-by-month verdicts remain English until native translations are added."
+  ]
+}

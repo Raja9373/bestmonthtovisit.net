@@ -4,6 +4,25 @@ export const SITE_URL = 'https://www.bestmonthtovisit.net';
 export const SITE_NAME = 'bestmonthtovisit.net';
 export const TARGET_YEAR = 2027;
 export const ADSENSE_CLIENT = 'ca-pub-9048615701580913';
+export const SITE_OG_IMAGE = `${SITE_URL}/og-image.jpg`;
+export const CONTACT_EMAIL = 'editorial@bestmonthtovisit.net';
+export const LAST_VERIFIED_DATE = '2026-12-30';
+export const LAST_VERIFIED_LABEL = 'December 30, 2026';
+
+export const OG_LOCALE_MAP: Record<LocaleCode, string> = {
+  en: 'en_US',
+  hi: 'hi_IN',
+  es: 'es_ES',
+  fr: 'fr_FR',
+  de: 'de_DE',
+  ja: 'ja_JP',
+  ar: 'ar_SA',
+  ur: 'ur_PK',
+  pt: 'pt_BR',
+  ru: 'ru_RU',
+  it: 'it_IT',
+  zh: 'zh_CN',
+};
 
 export const MONTHS: MonthSlug[] = [
   'january',

@@ -51,15 +51,22 @@ export const HomePage: React.FC<HomePageProps> = ({ locale, unit, onNavigate }) 
   const [regionFilter, setRegionFilter] = useState<RegionSlug | 'all'>('all');
 
   useEffect(() => {
+    const localizedTitle =
+      locale === 'en' ? HOME_TITLE : `${t.heroTitle} (2027) | bestmonthtovisit.net`;
+    const localizedDesc = locale === 'en' ? HOME_DESC : t.heroSubtitle;
     applySeoHead({
-      title: HOME_TITLE,
-      description: HOME_DESC,
+      title: localizedTitle,
+      description: localizedDesc,
       locale,
       subpath: '',
       ogType: 'website',
+      itemList: CURATED_COLLECTIONS.map((c) => ({
+        name: c.shortTitle,
+        url: `https://www.bestmonthtovisit.net${buildPath(locale, `best-for/${c.slug}`)}`,
+      })),
       faqs: HOME_FAQS,
     });
-  }, [locale]);
+  }, [locale, t.heroTitle, t.heroSubtitle]);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -81,6 +88,10 @@ export const HomePage: React.FC<HomePageProps> = ({ locale, unit, onNavigate }) 
         <img
           src={HERO_IMAGES.atlasCoast}
           alt="Sunlit coastal cliffs overlooking calm turquoise sea"
+          width={1376}
+          height={768}
+          fetchPriority="high"
+          decoding="async"
           className="absolute inset-0 h-full w-full object-cover opacity-50"
         />
         <div className="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-900/55 to-slate-900/35" />
@@ -98,6 +109,7 @@ export const HomePage: React.FC<HomePageProps> = ({ locale, unit, onNavigate }) 
               <Search className="pointer-events-none absolute start-3.5 top-3.5 h-5 w-5 text-slate-400" aria-hidden="true" />
               <input
                 type="search"
+                aria-label={t.searchPlaceholder}
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder={t.searchPlaceholder}
