@@ -35,6 +35,20 @@ const FEATURED_COMPARISONS = [
   'amsterdam-vs-paris',
   'venice-vs-florence',
   'marrakech-vs-cairo',
+  'krabi-vs-koh-samui',
+  'udaipur-vs-jaipur',
+  'amalfi-coast-vs-santorini',
+  'budapest-vs-prague',
+  'mauritius-vs-maldives',
+  'bora-bora-vs-fiji',
+  'banff-vs-swiss-alps',
+  'abu-dhabi-vs-dubai',
+  'seville-vs-madrid',
+  'chicago-vs-new-york',
+  'honolulu-vs-cancun',
+  'cairns-vs-bali',
+  'zanzibar-vs-seychelles',
+  'stockholm-vs-copenhagen',
 ];
 
 const dataPath = path.resolve(process.cwd(), 'src/data/destinations.json');
