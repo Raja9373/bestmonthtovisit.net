@@ -1,0 +1,72 @@
+name: Weekly SEO Sitemap & Integrity Audit
+
+on:
+  schedule:
+    # Runs every Monday at 04:00 UTC
+    - cron: '0 4 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  audit-and-sitemap:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Regenerate XML sitemap
+        run: node scripts/generate-sitemap.mjs
+
+      - name: Validate TypeScript & production build
+        run: |
+          npm run lint
+          npm run build
+
+      - name: Verify critical static SEO assets exist
+        run: |
+          test -s public/sitemap.xml
+          test -s public/robots.txt
+          test -s public/ads.txt
+          test -s dist/index.html
+
+      - name: Commit updated sitemap if changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if ! git diff --quiet public/sitemap.xml; then
+            git add public/sitemap.xml
+            git commit -m "chore(seo): refresh weekly sitemap.xml"
+            git push
+          fi
+
+      - name: Ping IndexNow with updated sitemap URLs (if INDEXNOW_KEY secret is set)
+        env:
+          INDEXNOW_KEY: ${{ secrets.INDEXNOW_KEY }}
+        run: |
+          if [ -n "$INDEXNOW_KEY" ]; then
+            curl -sSf -X POST "https://api.indexnow.org/indexnow" \
+              -H "Content-Type: application/json" \
+              -d '{
+                "host": "www.bestmonthtovisit.net",
+                "key": "'"$INDEXNOW_KEY"'",
+                "keyLocation": "https://www.bestmonthtovisit.net/'"$INDEXNOW_KEY"'.txt",
+                "urlList": [
+                  "https://www.bestmonthtovisit.net/en/",
+                  "https://www.bestmonthtovisit.net/en/where-to-go-in/january/",
+                  "https://www.bestmonthtovisit.net/en/best-time-to-visit/kyoto/",
+                  "https://www.bestmonthtovisit.net/en/compare/bali-vs-bangkok/"
+                ]
+              }'
+          else
+            echo "INDEXNOW_KEY secret not configured; skipping IndexNow ping."
+          fi
