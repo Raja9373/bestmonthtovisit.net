@@ -1,20 +1,20 @@
+import React from 'react';
+
 interface QuickAnswerBoxProps {
-  label: string;
-  summary: string;
+  label?: string;
+  text: string;
 }
 
-export function QuickAnswerBox({ label, summary }: QuickAnswerBoxProps) {
+export const QuickAnswerBox: React.FC<QuickAnswerBoxProps> = ({ label = 'Quick Answer', text }) => {
   return (
     <section
       aria-label={label}
-      className="mt-5 rounded-lg border border-slate-200 bg-white p-5 sm:p-6"
+      className="my-5 rounded-xl border border-amber-200/80 bg-amber-50/70 px-5 py-4 text-slate-900"
     >
-      <div className="text-xs font-semibold tracking-wider text-[#1E3A5F]">
+      <p className="mb-1 font-sans text-xs font-semibold uppercase tracking-wider text-amber-900">
         {label}
-      </div>
-      <p className="mt-2 max-w-3xl text-[15px] leading-relaxed text-slate-800">
-        {summary}
       </p>
+      <p className="text-sm leading-relaxed text-slate-800 sm:text-[15px]">{text}</p>
     </section>
   );
-}
+};

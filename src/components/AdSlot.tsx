@@ -1,39 +1,24 @@
-import { ADSENSE_CLIENT } from '../i18n/config.ts';
+import React from 'react';
+import { ADSENSE_CLIENT } from '../i18n/config';
 
 interface AdSlotProps {
-  slotId: string;
-  label?: string;
   format?: 'horizontal' | 'rectangle';
+  slotId?: string;
 }
 
-/**
- * CLS-safe responsive Google AdSense container.
- * Uses publisher ID ca-pub-9048615701580913.
- * Reserves stable vertical height to prevent layout shifts.
- */
-export function AdSlot({
-  slotId,
-  label = 'Advertisement',
-  format = 'horizontal',
-}: AdSlotProps) {
+export const AdSlot: React.FC<AdSlotProps> = ({ format = 'horizontal', slotId = 'auto' }) => {
   const heightClass = format === 'rectangle' ? 'min-h-[250px]' : 'min-h-[96px]';
 
   return (
     <aside
-      aria-label={label}
-      className={`no-print my-10 flex w-full flex-col items-center justify-center rounded-md border border-dashed border-slate-200 bg-slate-50/70 px-4 py-3 ${heightClass}`}
+      aria-label="Advertisement"
+      className={`my-8 flex w-full flex-col items-center justify-center rounded-xl border border-dashed border-slate-300 bg-slate-100/70 px-4 py-3 text-center no-print ${heightClass}`}
+      data-ad-client={ADSENSE_CLIENT}
+      data-ad-slot={slotId}
     >
-      <span className="text-[11px] font-medium tracking-wider text-slate-400">
-        {label}
+      <span className="font-sans text-[10px] font-semibold uppercase tracking-widest text-slate-400">
+        Advertisement
       </span>
-      <ins
-        className="adsbygoogle block w-full"
-        style={{ display: 'block' }}
-        data-ad-client={ADSENSE_CLIENT}
-        data-ad-slot={slotId}
-        data-ad-format="auto"
-        data-full-width-responsive="true"
-      />
     </aside>
   );
-}
+};

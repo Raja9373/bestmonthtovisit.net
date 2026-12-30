@@ -6,10 +6,10 @@
       "has": [
         {
           "type": "host",
-          "value": "bestmonthtovisit.net"
+          "value": "bakingconverter.org"
         }
       ],
-      "destination": "https://www.bestmonthtovisit.net/:path*",
+      "destination": "https://www.bakingconverter.org/:path*",
       "permanent": true
     }
   ],
@@ -31,15 +31,15 @@
       ]
     },
     {
-      "source": "/(sitemap\\.xml|robots\\.txt|ads\\.txt)",
+      "source": "/(sitemap.xml|robots.txt|ads.txt)",
       "headers": [
-        { "key": "Cache-Control", "value": "public, max-age=3600" }
+        { "key": "Cache-Control", "value": "public, max-age=3600, s-maxage=86400" }
       ]
     }
   ],
   "rewrites": [
     {
-      "source": "/((?!assets/|src/|sitemap\\.xml|robots\\.txt|ads\\.txt|favicon\\.).*)",
+      "source": "/((?!assets/|favicon\\.ico|robots\\.txt|sitemap\\.xml|ads\\.txt|[a-zA-Z0-9_-]+\\.txt$).*)",
       "destination": "/index.html"
     }
   ]

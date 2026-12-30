@@ -1,124 +1,102 @@
-import { REGION_HUBS } from '../data/collections.ts';
-import { MONTHS } from '../i18n/config.ts';
-import { getTranslations } from '../i18n/translations.ts';
-import type { LocaleCode } from '../types/travel.ts';
-import { buildPath } from '../utils/scoring.ts';
+import React from 'react';
+import { Scale } from 'lucide-react';
+import { getTranslations } from '../i18n/translations';
+import { LocaleCode } from '../types/baking';
+import { buildPath } from '../utils/baking';
 
 interface FooterProps {
   locale: LocaleCode;
   onNavigate: (path: string) => void;
 }
 
-export function Footer({ locale, onNavigate }: FooterProps) {
+export const Footer: React.FC<FooterProps> = ({ locale, onNavigate }) => {
   const t = getTranslations(locale);
-  const go = (e: React.MouseEvent, path: string) => {
-    e.preventDefault();
-    onNavigate(path);
-  };
+
+  const link = (href: string, label: string) => (
+    <a
+      href={href}
+      onClick={(e) => {
+        e.preventDefault();
+        onNavigate(href);
+      }}
+      className="text-sm text-slate-600 hover:text-amber-800 transition-colors"
+    >
+      {label}
+    </a>
+  );
 
   return (
-    <footer className="mt-20 border-t border-slate-200 bg-white">
-      <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 gap-10 md:grid-cols-4">
-          <div className="md:col-span-1">
+    <footer className="mt-16 border-t border-slate-200 bg-white no-print">
+      <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
+        <div className="grid grid-cols-2 gap-8 md:grid-cols-4">
+          <div className="col-span-2 md:col-span-1">
             <a
               href={buildPath(locale, '')}
-              onClick={(e) => go(e, buildPath(locale, ''))}
-              className="font-serif text-lg font-semibold text-slate-900"
+              onClick={(e) => {
+                e.preventDefault();
+                onNavigate(buildPath(locale, ''));
+              }}
+              className="flex items-center gap-2 text-slate-900"
             >
-              bestmonthtovisit.net
+              <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-slate-900 text-white">
+                <Scale className="h-3.5 w-3.5" aria-hidden="true" />
+              </span>
+              <span className="font-editorial text-base font-bold">
+                bakingconverter<span className="text-amber-800">.org</span>
+              </span>
             </a>
-            <p className="mt-3 text-sm leading-relaxed text-slate-600">
-              {t.footerTagline}
+            <p className="mt-3 text-xs leading-relaxed text-slate-600">
+              {t.methodologyNote} Zero external API calls. Fast, kitchen-ready unit math across 12 languages.
             </p>
           </div>
 
           <div>
-            <p className="text-xs font-semibold tracking-wider text-slate-900">
-              Regions &amp; Collections
-            </p>
-            <ul className="mt-3 space-y-2 text-sm text-slate-600">
-              <li>
-                <a
-                  href={buildPath(locale, 'best-for')}
-                  onClick={(e) => go(e, buildPath(locale, 'best-for'))}
-                  className="font-medium text-[#1E3A5F] hover:underline"
-                >
-                  All Travel Collections
-                </a>
-              </li>
-              {REGION_HUBS.map((r) => (
-                <li key={r.slug}>
-                  <a
-                    href={buildPath(locale, `region/${r.slug}`)}
-                    onClick={(e) => go(e, buildPath(locale, `region/${r.slug}`))}
-                    className="hover:text-[#1E3A5F] transition-colors"
-                  >
-                    {r.regionName} ({r.getDestinations().length})
-                  </a>
-                </li>
-              ))}
+            <h3 className="font-sans text-xs font-semibold uppercase tracking-wider text-slate-900">
+              {t.footerTools}
+            </h3>
+            <ul className="mt-3 space-y-2">
+              <li>{link(buildPath(locale, ''), 'Cups to Grams')}</li>
+              <li>{link(buildPath(locale, 'recipe-converter'), 'Whole-Recipe Converter')}</li>
+              <li>{link(buildPath(locale, 'oven-temperature-converter'), 'Oven Temp Converter')}</li>
+              <li>{link(buildPath(locale, 'pan-size-converter'), 'Pan Size Scaling')}</li>
+              <li>{link(buildPath(locale, 'bakers-percentage-calculator'), "Baker's Percentage")}</li>
+              <li>{link(buildPath(locale, 'yeast-converter'), 'Yeast & Butter Converter')}</li>
             </ul>
           </div>
 
           <div>
-            <p className="text-xs font-semibold tracking-wider text-slate-900">
-              Where to Go by Month
-            </p>
-            <ul className="mt-3 grid grid-cols-2 gap-x-4 gap-y-2 text-sm text-slate-600">
-              {MONTHS.map((m) => (
-                <li key={m}>
-                  <a
-                    href={buildPath(locale, `where-to-go-in/${m}`)}
-                    onClick={(e) => go(e, buildPath(locale, `where-to-go-in/${m}`))}
-                    className="hover:text-[#1E3A5F] transition-colors"
-                  >
-                    {t.monthsShort[m]}
-                  </a>
-                </li>
-              ))}
+            <h3 className="font-sans text-xs font-semibold uppercase tracking-wider text-slate-900">
+              {t.footerPopular}
+            </h3>
+            <ul className="mt-3 space-y-2">
+              <li>{link(buildPath(locale, 'convert/all-purpose-flour'), 'All-Purpose Flour')}</li>
+              <li>{link(buildPath(locale, 'convert/granulated-sugar'), 'Granulated Sugar')}</li>
+              <li>{link(buildPath(locale, 'convert/brown-sugar'), 'Brown Sugar (Packed)')}</li>
+              <li>{link(buildPath(locale, 'convert/butter'), 'Butter (Sticks & Grams)')}</li>
+              <li>{link(buildPath(locale, 'convert/powdered-sugar'), 'Powdered Sugar')}</li>
+              <li>{link(buildPath(locale, 'ingredients'), 'All 40 Ingredients')}</li>
             </ul>
           </div>
 
           <div>
-            <p className="text-xs font-semibold tracking-wider text-slate-900">
-              Editorial & Trust
-            </p>
-            <ul className="mt-3 space-y-2 text-sm text-slate-600">
-              <li>
-                <a href={buildPath(locale, 'about')} onClick={(e) => go(e, buildPath(locale, 'about'))} className="hover:text-[#1E3A5F]">
-                  {t.about}
-                </a>
-              </li>
-              <li>
-                <a href={buildPath(locale, 'methodology')} onClick={(e) => go(e, buildPath(locale, 'methodology'))} className="hover:text-[#1E3A5F]">
-                  {t.methodology}
-                </a>
-              </li>
-              <li>
-                <a href={buildPath(locale, 'contact')} onClick={(e) => go(e, buildPath(locale, 'contact'))} className="hover:text-[#1E3A5F]">
-                  {t.contact}
-                </a>
-              </li>
-              <li>
-                <a href={buildPath(locale, 'privacy-policy')} onClick={(e) => go(e, buildPath(locale, 'privacy-policy'))} className="hover:text-[#1E3A5F]">
-                  {t.privacyPolicy}
-                </a>
-              </li>
-              <li>
-                <a href={buildPath(locale, 'terms')} onClick={(e) => go(e, buildPath(locale, 'terms'))} className="hover:text-[#1E3A5F]">
-                  {t.terms}
-                </a>
-              </li>
+            <h3 className="font-sans text-xs font-semibold uppercase tracking-wider text-slate-900">
+              {t.footerCompany}
+            </h3>
+            <ul className="mt-3 space-y-2">
+              <li>{link(buildPath(locale, 'about'), 'About Us')}</li>
+              <li>{link(buildPath(locale, 'methodology'), 'Density Methodology')}</li>
+              <li>{link(buildPath(locale, 'contact'), 'Contact')}</li>
+              <li>{link(buildPath(locale, 'privacy-policy'), 'Privacy Policy')}</li>
+              <li>{link(buildPath(locale, 'terms'), 'Terms of Use')}</li>
             </ul>
           </div>
         </div>
 
-        <div className="mt-12 flex flex-col items-start justify-between gap-3 border-t border-slate-100 pt-6 text-xs text-slate-500 sm:flex-row sm:items-center">
-          <p>© 2026–2027 bestmonthtovisit.net. All climate averages are editorial reference normals.</p>
-          <p>Built for clear, independent travel planning.</p>
+        <div className="mt-10 flex flex-col items-start justify-between gap-2 border-t border-slate-200 pt-6 text-xs text-slate-500 sm:flex-row sm:items-center">
+          <p>© 2027 bakingconverter.org. All rights reserved.</p>
+          <p className="font-mono">US 236.59 mL · US Legal 240 mL · Metric 250 mL · UK 284.13 mL · JP 200 mL</p>
         </div>
       </div>
     </footer>
   );
-}
+};

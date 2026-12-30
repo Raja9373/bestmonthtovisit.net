@@ -1,43 +1,44 @@
-import { useState } from 'react';
+import React, { useState } from 'react';
 import { ChevronDown } from 'lucide-react';
-import type { FAQItem } from '../types/travel.ts';
+import { FAQItem } from '../types/baking';
 
 interface FAQSectionProps {
-  heading: string;
-  items: FAQItem[];
+  heading?: string;
+  faqs: FAQItem[];
 }
 
-export function FAQSection({ heading, items }: FAQSectionProps) {
-  const [openIdx, setOpenIdx] = useState<number | null>(0);
+export const FAQSection: React.FC<FAQSectionProps> = ({
+  heading = 'Frequently Asked Questions',
+  faqs,
+}) => {
+  const [openIndex, setOpenIndex] = useState<number | null>(0);
 
   return (
-    <section aria-labelledby="faq-heading" className="mt-14 pt-10 border-t border-slate-200">
-      <h2 id="faq-heading" className="text-2xl font-semibold text-slate-900">
+    <section className="mt-12 border-t border-slate-200 pt-10" aria-labelledby="faq-heading">
+      <h2 id="faq-heading" className="font-editorial text-2xl font-bold text-slate-900">
         {heading}
       </h2>
-      <div className="mt-6 divide-y divide-slate-200 rounded-lg border border-slate-200 bg-white">
-        {items.map((item, idx) => {
-          const isOpen = openIdx === idx;
+      <div className="mt-5 divide-y divide-slate-200 rounded-xl border border-slate-200 bg-white">
+        {faqs.map((item, idx) => {
+          const isOpen = openIndex === idx;
           return (
-            <div key={item.question}>
+            <div key={idx}>
               <button
                 type="button"
+                onClick={() => setOpenIndex(isOpen ? null : idx)}
                 aria-expanded={isOpen}
-                onClick={() => setOpenIdx(isOpen ? null : idx)}
-                className="flex w-full items-center justify-between gap-4 px-5 py-4 text-start text-sm font-semibold text-slate-900 transition-colors hover:bg-slate-50 cursor-pointer"
+                className="flex w-full items-center justify-between gap-4 px-5 py-4 text-start text-sm font-semibold text-slate-900 hover:bg-slate-50 transition-colors"
               >
-                <span>{item.question}</span>
+                <span>{item.q}</span>
                 <ChevronDown
-                  className={`h-4 w-4 shrink-0 text-slate-500 transition-transform duration-200 ${
+                  className={`h-4 w-4 shrink-0 text-slate-500 transition-transform ${
                     isOpen ? 'rotate-180' : ''
                   }`}
                   aria-hidden="true"
                 />
               </button>
               {isOpen && (
-                <div className="px-5 pb-5 text-sm leading-relaxed text-slate-600 max-w-3xl">
-                  {item.answer}
-                </div>
+                <div className="px-5 pb-4 text-sm leading-relaxed text-slate-700">{item.a}</div>
               )}
             </div>
           );
@@ -45,4 +46,4 @@ export function FAQSection({ heading, items }: FAQSectionProps) {
       </div>
     </section>
   );
-}
+};

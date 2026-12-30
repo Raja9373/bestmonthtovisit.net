@@ -1,223 +1,151 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-const HOST = 'www.bestmonthtovisit.net';
-const ORIGIN = `https://${HOST}`;
-const ENDPOINT = 'https://api.indexnow.org/indexnow';
+const HOST = 'www.bakingconverter.org';
+const SITE_ORIGIN = `https://${HOST}`;
+const SITEMAP_PATH = path.resolve(process.cwd(), 'public/sitemap.xml');
+const INDEXNOW_ENDPOINT = 'https://api.indexnow.org/indexnow';
 const BATCH_SIZE = 100;
-const BATCH_DELAY_MS = 1000;
+const RATE_LIMIT_DELAY_MS = 1000;
 
 const LOCALES = ['en', 'hi', 'es', 'fr', 'de', 'ja', 'ar', 'ur', 'pt', 'ru', 'it', 'zh'];
-const TOP_COMPARE_LOCALES = ['en', 'es', 'hi', 'fr', 'de', 'pt', 'ar', 'ja', 'ur', 'ru', 'it', 'zh'];
-const MONTHS = [
-  'january',
-  'february',
-  'march',
-  'april',
-  'may',
-  'june',
-  'july',
-  'august',
-  'september',
-  'october',
-  'november',
-  'december',
+const CORE_TOOLS = [
+  'recipe-converter',
+  'oven-temperature-converter',
+  'pan-size-converter',
+  'bakers-percentage-calculator',
+  'yeast-converter',
+  'ingredients',
 ];
 
-const isDryRun = process.argv.includes('--dry-run');
-
-function readSitemapUrls() {
-  const sitemapPath = path.resolve(process.cwd(), 'public/sitemap.xml');
-  if (!fs.existsSync(sitemapPath)) {
-    throw new Error(`Missing sitemap at ${sitemapPath}. Run node scripts/generate-sitemap.mjs first.`);
+function extractSitemapUrls() {
+  if (!fs.existsSync(SITEMAP_PATH)) {
+    throw new Error(`Sitemap not found at ${SITEMAP_PATH}. Run "node scripts/generate-sitemap.mjs" first.`);
   }
-  const xml = fs.readFileSync(sitemapPath, 'utf-8');
-  const urls = [];
-  for (const match of xml.matchAll(/<loc>([^<]+)<\/loc>/g)) {
-    const raw = match[1]
-      .replaceAll('&amp;', '&')
-      .replaceAll('&lt;', '<')
-      .replaceAll('&gt;', '>')
-      .replaceAll('&quot;', '"')
-      .replaceAll('&apos;', "'")
-      .trim();
-    if (!raw.startsWith(`${ORIGIN}/`) || !raw.endsWith('/')) {
-      throw new Error(`Invalid non-canonical URL in sitemap: ${raw}`);
+  const xml = fs.readFileSync(SITEMAP_PATH, 'utf8');
+  const locMatches = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1].trim());
+  const valid = new Set();
+  for (const url of locMatches) {
+    if (url.startsWith(`${SITE_ORIGIN}/`) && url.endsWith('/')) {
+      valid.add(url);
     }
-    urls.push(raw);
   }
-  return new Set(urls);
+  return valid;
 }
 
-function buildPriorityQueue(sitemapSet) {
+function buildPriorityQueue(validUrls) {
+  const queued = [];
   const seen = new Set();
-  const buckets = {
-    homepages: [],
-    monthHubs: [],
-    comparisons: [],
-    pillars: [],
-    trust: [],
+
+  const add = (url) => {
+    if (validUrls.has(url) && !seen.has(url)) {
+      seen.add(url);
+      queued.push(url);
+    }
   };
 
-  const add = (bucket, url) => {
-    if (!sitemapSet.has(url) || seen.has(url)) return;
-    seen.add(url);
-    buckets[bucket].push(url);
-  };
-
-  // 1. All 12 locale homepages (/{lang}/)
+  // 1. All 12 locale homepages
   for (const lang of LOCALES) {
-    add('homepages', `${ORIGIN}/${lang}/`);
+    add(`${SITE_ORIGIN}/${lang}/`);
   }
 
-  // 2. Current month + next 2 months Global Month Hubs (/{lang}/where-to-go-in/{month}/)
-  const currentMonthIdx = new Date().getUTCMonth();
-  const targetMonths = [0, 1, 2].map((offset) => MONTHS[(currentMonthIdx + offset) % 12]);
-  for (const month of targetMonths) {
-    for (const lang of LOCALES) {
-      add('monthHubs', `${ORIGIN}/${lang}/where-to-go-in/${month}/`);
+  // 2. All 6 core calculators (English first, then remaining locales)
+  for (const tool of CORE_TOOLS) {
+    add(`${SITE_ORIGIN}/en/${tool}/`);
+  }
+  for (const lang of LOCALES) {
+    if (lang === 'en') continue;
+    for (const tool of CORE_TOOLS) {
+      add(`${SITE_ORIGIN}/${lang}/${tool}/`);
     }
   }
 
-  // 3. All /compare/ preset pages (English first, then top locales)
-  const comparePaths = new Set();
-  for (const url of sitemapSet) {
-    const match = url.match(/^https:\/\/www\.bestmonthtovisit\.net\/en\/(compare\/[^/]+\/)$/);
-    if (match) comparePaths.add(match[1]);
-  }
-  for (const lang of TOP_COMPARE_LOCALES) {
-    for (const subPath of [...comparePaths].sort()) {
-      add('comparisons', `${ORIGIN}/${lang}/${subPath}`);
+  // 3. All 40 English ingredient converter pages
+  for (const url of validUrls) {
+    if (url.startsWith(`${SITE_ORIGIN}/en/convert/`)) {
+      add(url);
     }
   }
 
-  // 4. All destination pillar pages (/en/best-time-to-visit/{slug}/)
-  const enPillars = [...sitemapSet]
-    .filter((url) => /^https:\/\/www\.bestmonthtovisit\.net\/en\/best-time-to-visit\/[^/]+\/$/.test(url))
-    .sort();
-  for (const url of enPillars) {
-    add('pillars', url);
-  }
+  // 4. Trust & methodology pages
+  add(`${SITE_ORIGIN}/en/methodology/`);
+  add(`${SITE_ORIGIN}/en/about/`);
 
-  // 5. Curated /best-for/ and /region/ hub pages (/en/...)
-  const enHubs = [...sitemapSet]
-    .filter((url) => /^https:\/\/www\.bestmonthtovisit\.net\/en\/(best-for\/([^/]+\/)?|region\/[^/]+\/)$/.test(url))
-    .sort();
-  for (const url of enHubs) {
-    add('trust', url);
-  }
-
-  // 6. Trust / methodology pages (/en/methodology/, /en/about/)
-  add('trust', `${ORIGIN}/en/methodology/`);
-  add('trust', `${ORIGIN}/en/about/`);
-
-  const ordered = [
-    ...buckets.homepages,
-    ...buckets.monthHubs,
-    ...buckets.comparisons,
-    ...buckets.pillars,
-    ...buckets.trust,
-  ];
-
-  return { ordered, buckets, targetMonths };
+  return queued;
 }
 
-function chunk(arr, size) {
-  const out = [];
-  for (let i = 0; i < arr.length; i += size) {
-    out.push(arr.slice(i, i + size));
-  }
-  return out;
-}
-
-const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
-
-async function submitBatch(key, keyLocation, urlList, batchNumber, totalBatches) {
-  const res = await fetch(ENDPOINT, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json; charset=utf-8' },
-    body: JSON.stringify({
-      host: HOST,
-      key,
-      keyLocation,
-      urlList,
-    }),
-  });
-
-  if (res.status === 200 || res.status === 202) {
-    console.log(
-      `[IndexNow] Batch ${batchNumber}/${totalBatches} accepted (HTTP ${res.status}) — ${urlList.length} URLs.`,
-    );
-    return;
-  }
-
-  if (res.status === 429) {
-    const retryAfter = res.headers.get('retry-after');
-    throw new Error(
-      `IndexNow rate limit hit (HTTP 429) on batch ${batchNumber}/${totalBatches}${retryAfter ? ` (retry-after: ${retryAfter}s)` : ''}.`,
-    );
-  }
-
-  const body = await res.text().catch(() => '');
-  throw new Error(
-    `IndexNow batch ${batchNumber}/${totalBatches} failed with HTTP ${res.status}: ${body.slice(0, 200)}`,
-  );
+async function sleep(ms) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
 async function main() {
-  const sitemapSet = readSitemapUrls();
-  const { ordered, buckets, targetMonths } = buildPriorityQueue(sitemapSet);
-  const batches = chunk(ordered, BATCH_SIZE);
-
-  console.log(
-    `[IndexNow] Priority queue ready: ${ordered.length} canonical URLs in ${batches.length} batch(es) ` +
-      `(home=${buckets.homepages.length}, monthHubs[${targetMonths.join(',')}]` +
-      `=${buckets.monthHubs.length}, compare=${buckets.comparisons.length}, ` +
-      `pillars=${buckets.pillars.length}, trust=${buckets.trust.length}).`,
-  );
-
-  if (isDryRun) {
-    console.log('[IndexNow] Dry run enabled — sample URLs:');
-    ordered.slice(0, 5).forEach((u) => console.log(`  - ${u}`));
-    console.log('  ...');
-    ordered.slice(-3).forEach((u) => console.log(`  - ${u}`));
+  const key = (process.env.INDEXNOW_KEY || '').trim();
+  if (!key) {
+    console.log('IndexNow skipped: INDEXNOW_KEY environment variable is not set.');
     return;
   }
 
-  const key = (process.env.INDEXNOW_KEY || '').trim();
-  if (!key) {
-    console.log('[IndexNow] INDEXNOW_KEY is not set; skipping IndexNow submission gracefully.');
+  if (!/^[a-zA-Z0-9-]{8,128}$/.test(key)) {
+    console.error('IndexNow aborted: INDEXNOW_KEY format is invalid.');
+    process.exitCode = 1;
     return;
   }
 
   const keyFilePath = path.resolve(process.cwd(), 'public', `${key}.txt`);
   if (!fs.existsSync(keyFilePath)) {
-    console.log(
-      `[IndexNow] Verification file public/${key}.txt not found; skipping submission until key file is deployed.`,
-    );
+    console.error(`IndexNow aborted: Missing verification file public/${key}.txt`);
+    process.exitCode = 1;
     return;
   }
-
-  const keyFileContent = fs.readFileSync(keyFilePath, 'utf-8').trim();
+  const keyFileContent = fs.readFileSync(keyFilePath, 'utf8').trim();
   if (keyFileContent !== key) {
-    console.log(
-      `[IndexNow] Verification file public/${key}.txt content does not match INDEXNOW_KEY; skipping submission.`,
-    );
+    console.error(`IndexNow aborted: public/${key}.txt content does not match INDEXNOW_KEY.`);
+    process.exitCode = 1;
     return;
   }
 
-  const keyLocation = `${ORIGIN}/${key}.txt`;
-  for (let i = 0; i < batches.length; i++) {
-    await submitBatch(key, keyLocation, batches[i], i + 1, batches.length);
-    if (i < batches.length - 1) {
-      await sleep(BATCH_DELAY_MS);
+  const validUrls = extractSitemapUrls();
+  const priorityUrls = buildPriorityQueue(validUrls);
+
+  if (priorityUrls.length === 0) {
+    console.log('IndexNow skipped: No matching priority URLs found in sitemap.');
+    return;
+  }
+
+  console.log(`Submitting ${priorityUrls.length} priority URLs to IndexNow in batches of ${BATCH_SIZE}...`);
+
+  for (let i = 0; i < priorityUrls.length; i += BATCH_SIZE) {
+    const batch = priorityUrls.slice(i, i + BATCH_SIZE);
+    const payload = {
+      host: HOST,
+      key,
+      keyLocation: `${SITE_ORIGIN}/${key}.txt`,
+      urlList: batch,
+    };
+
+    const res = await fetch(INDEXNOW_ENDPOINT, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json; charset=utf-8' },
+      body: JSON.stringify(payload),
+    });
+
+    if (!res.ok) {
+      const body = await res.text().catch(() => '');
+      console.error(`IndexNow batch ${i / BATCH_SIZE + 1} failed (${res.status}): ${body}`);
+      process.exitCode = 1;
+      return;
+    }
+
+    console.log(`Batch ${i / BATCH_SIZE + 1}: submitted ${batch.length} URLs (HTTP ${res.status}).`);
+    if (i + BATCH_SIZE < priorityUrls.length) {
+      await sleep(RATE_LIMIT_DELAY_MS);
     }
   }
 
-  console.log(`[IndexNow] Finished submitting ${ordered.length} prioritized URLs.`);
+  console.log('IndexNow priority submission complete.');
 }
 
 main().catch((err) => {
-  console.error(`[IndexNow] Error: ${err.message}`);
-  process.exit(1);
+  console.error('IndexNow error:', err.message);
+  process.exitCode = 1;
 });

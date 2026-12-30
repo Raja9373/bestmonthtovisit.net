@@ -1,85 +1,85 @@
-import { useEffect, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Globe, X } from 'lucide-react';
-import { detectBrowserLocale, LOCALE_MAP } from '../i18n/config.ts';
-import { getTranslations } from '../i18n/translations.ts';
-import type { LocaleCode } from '../types/travel.ts';
+import { detectBrowserLocale, getLocaleConfig } from '../i18n/config';
+import { getTranslations } from '../i18n/translations';
+import { LocaleCode } from '../types/baking';
+import { buildPath } from '../utils/baking';
 
 interface LanguageBannerProps {
   currentLocale: LocaleCode;
-  onSwitch: (target: LocaleCode) => void;
+  subpath: string;
+  onNavigate: (path: string) => void;
 }
 
-const STORAGE_KEY = 'bmtv_lang_banner_dismissed';
+const DISMISS_KEY = 'bc_lang_banner_dismissed';
 
-export function LanguageBanner({ currentLocale, onSwitch }: LanguageBannerProps) {
+export const LanguageBanner: React.FC<LanguageBannerProps> = ({
+  currentLocale,
+  subpath,
+  onNavigate,
+}) => {
   const [suggested, setSuggested] = useState<LocaleCode | null>(null);
 
   useEffect(() => {
     try {
-      const dismissed =
-        sessionStorage.getItem(STORAGE_KEY) || localStorage.getItem(STORAGE_KEY);
-      if (dismissed === '1') return;
-
+      if (
+        sessionStorage.getItem(DISMISS_KEY) === '1' ||
+        localStorage.getItem(DISMISS_KEY) === '1'
+      ) {
+        return;
+      }
       const detected = detectBrowserLocale();
       if (detected && detected !== currentLocale) {
         setSuggested(detected);
       }
     } catch {
-      // Ignore storage restrictions
+      // Storage unavailable in restricted frames
     }
   }, [currentLocale]);
 
   if (!suggested) return null;
 
-  const targetMeta = LOCALE_MAP[suggested];
-  const t = getTranslations(suggested);
+  const t = getTranslations(currentLocale);
+  const targetLoc = getLocaleConfig(suggested);
+  const targetHref = buildPath(suggested, subpath);
 
   const dismiss = () => {
     try {
-      sessionStorage.setItem(STORAGE_KEY, '1');
-      localStorage.setItem(STORAGE_KEY, '1');
+      sessionStorage.setItem(DISMISS_KEY, '1');
+      localStorage.setItem(DISMISS_KEY, '1');
     } catch {
-      // Ignore storage restrictions
+      // ignore
     }
     setSuggested(null);
   };
 
   return (
-    <div
-      role="region"
-      aria-label="Language suggestion"
-      className="border-b border-slate-200 bg-[#EFF6FF] no-print"
-    >
-      <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-2 text-xs sm:px-6 lg:px-8">
-        <div className="flex items-center gap-2 text-[#1E3A5F] min-w-0">
-          <Globe className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-          <span className="truncate">
-            {t.bannerPrompt.replace('{lang}', targetMeta.nativeName)}
+    <div className="border-b border-amber-200 bg-amber-50/90 text-slate-900 no-print">
+      <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 px-4 py-2 text-xs sm:px-6">
+        <div className="flex items-center gap-2">
+          <Globe className="h-3.5 w-3.5 shrink-0 text-amber-800" aria-hidden="true" />
+          <span>
+            {t.languageBannerText} <strong className="font-semibold">{targetLoc.nativeName} ({targetLoc.name})</strong>.
           </span>
         </div>
-        <div className="flex items-center gap-2 shrink-0">
-          <button
-            type="button"
-            onClick={() => {
+        <div className="flex items-center gap-3">
+          <a
+            href={targetHref}
+            hrefLang={targetLoc.hreflang}
+            onClick={(e) => {
+              e.preventDefault();
               dismiss();
-              onSwitch(suggested);
+              onNavigate(targetHref);
             }}
-            className="rounded bg-[#1E3A5F] px-2.5 py-1 text-xs font-medium text-white hover:bg-[#152B47] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            className="font-semibold text-amber-900 underline underline-offset-2 hover:text-amber-700"
           >
-            {t.bannerSwitch}
-          </button>
+            {t.languageBannerSwitch}
+          </a>
           <button
             type="button"
             onClick={dismiss}
-            className="rounded px-2 py-1 text-xs font-medium text-slate-600 hover:text-slate-900 whitespace-nowrap shrink-0 cursor-pointer"
-          >
-            {t.bannerDismiss}
-          </button>
-          <button
-            type="button"
-            onClick={dismiss}
-            aria-label="Dismiss language banner"
-            className="p-1 text-slate-500 hover:text-slate-800 cursor-pointer"
+            aria-label={t.languageBannerDismiss}
+            className="rounded p-1 text-slate-600 hover:bg-amber-100 hover:text-slate-900"
           >
             <X className="h-3.5 w-3.5" />
           </button>
@@ -87,4 +87,4 @@ export function LanguageBanner({ currentLocale, onSwitch }: LanguageBannerProps)
       </div>
     </div>
   );
-}
+};

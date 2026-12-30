@@ -1,70 +1,53 @@
-import type { LocaleCode, LocaleMeta, MonthSlug } from '../types/travel.ts';
+import { CupStandard, LocaleCode, LocaleConfig } from '../types/baking';
 
-export const SITE_URL = 'https://www.bestmonthtovisit.net';
+export const SITE_URL = 'https://www.bakingconverter.org';
+export const SITE_NAME = 'bakingconverter.org';
 export const TARGET_YEAR = 2027;
 export const ADSENSE_CLIENT = 'ca-pub-9048615701580913';
 
-export const SUPPORTED_LOCALES: LocaleMeta[] = [
-  { code: 'en', nativeName: 'English', englishName: 'English', dir: 'ltr', hreflang: 'en' },
-  { code: 'hi', nativeName: 'हिन्दी', englishName: 'Hindi', dir: 'ltr', hreflang: 'hi' },
-  { code: 'es', nativeName: 'Español', englishName: 'Spanish', dir: 'ltr', hreflang: 'es' },
-  { code: 'fr', nativeName: 'Français', englishName: 'French', dir: 'ltr', hreflang: 'fr' },
-  { code: 'de', nativeName: 'Deutsch', englishName: 'German', dir: 'ltr', hreflang: 'de' },
-  { code: 'ja', nativeName: '日本語', englishName: 'Japanese', dir: 'ltr', hreflang: 'ja' },
-  { code: 'ar', nativeName: 'العربية', englishName: 'Arabic', dir: 'rtl', hreflang: 'ar' },
-  { code: 'ur', nativeName: 'اردو', englishName: 'Urdu', dir: 'rtl', hreflang: 'ur' },
-  { code: 'pt', nativeName: 'Português', englishName: 'Portuguese', dir: 'ltr', hreflang: 'pt' },
-  { code: 'ru', nativeName: 'Русский', englishName: 'Russian', dir: 'ltr', hreflang: 'ru' },
-  { code: 'it', nativeName: 'Italiano', englishName: 'Italian', dir: 'ltr', hreflang: 'it' },
-  { code: 'zh', nativeName: '中文', englishName: 'Chinese', dir: 'ltr', hreflang: 'zh' },
+export const SUPPORTED_LOCALES: LocaleConfig[] = [
+  { code: 'en', name: 'English', nativeName: 'English', hreflang: 'en', dir: 'ltr', defaultCupStandard: 'us-customary' },
+  { code: 'hi', name: 'Hindi', nativeName: 'हिन्दी', hreflang: 'hi', dir: 'ltr', defaultCupStandard: 'metric' },
+  { code: 'es', name: 'Spanish', nativeName: 'Español', hreflang: 'es', dir: 'ltr', defaultCupStandard: 'metric' },
+  { code: 'fr', name: 'French', nativeName: 'Français', hreflang: 'fr', dir: 'ltr', defaultCupStandard: 'metric' },
+  { code: 'de', name: 'German', nativeName: 'Deutsch', hreflang: 'de', dir: 'ltr', defaultCupStandard: 'metric' },
+  { code: 'ja', name: 'Japanese', nativeName: '日本語', hreflang: 'ja', dir: 'ltr', defaultCupStandard: 'japanese' },
+  { code: 'ar', name: 'Arabic', nativeName: 'العربية', hreflang: 'ar', dir: 'rtl', defaultCupStandard: 'metric' },
+  { code: 'ur', name: 'Urdu', nativeName: 'اردو', hreflang: 'ur', dir: 'rtl', defaultCupStandard: 'metric' },
+  { code: 'pt', name: 'Portuguese', nativeName: 'Português', hreflang: 'pt', dir: 'ltr', defaultCupStandard: 'metric' },
+  { code: 'ru', name: 'Russian', nativeName: 'Русский', hreflang: 'ru', dir: 'ltr', defaultCupStandard: 'metric' },
+  { code: 'it', name: 'Italian', nativeName: 'Italiano', hreflang: 'it', dir: 'ltr', defaultCupStandard: 'metric' },
+  { code: 'zh', name: 'Chinese', nativeName: '中文', hreflang: 'zh', dir: 'ltr', defaultCupStandard: 'metric' },
 ];
 
-export const LOCALE_MAP: Record<LocaleCode, LocaleMeta> = SUPPORTED_LOCALES.reduce(
-  (acc, item) => {
-    acc[item.code] = item;
-    return acc;
-  },
-  {} as Record<LocaleCode, LocaleMeta>,
-);
+export const LOCALE_CODES: LocaleCode[] = SUPPORTED_LOCALES.map((l) => l.code);
 
-export const MONTHS: MonthSlug[] = [
-  'january',
-  'february',
-  'march',
-  'april',
-  'may',
-  'june',
-  'july',
-  'august',
-  'september',
-  'october',
-  'november',
-  'december',
-];
+export const LOCALE_MAP: Record<LocaleCode, LocaleConfig> = Object.fromEntries(
+  SUPPORTED_LOCALES.map((l) => [l.code, l])
+) as Record<LocaleCode, LocaleConfig>;
 
-export function isValidLocale(code: string | undefined): code is LocaleCode {
-  return !!code && code in LOCALE_MAP;
+export function isLocaleCode(value: string): value is LocaleCode {
+  return LOCALE_CODES.includes(value as LocaleCode);
 }
 
-export function isValidMonth(slug: string | undefined): slug is MonthSlug {
-  return !!slug && MONTHS.includes(slug as MonthSlug);
+export function getLocaleConfig(code: LocaleCode): LocaleConfig {
+  return LOCALE_MAP[code] || LOCALE_MAP.en;
 }
 
-export function getCurrentMonthSlug(): MonthSlug {
-  const idx = new Date().getMonth();
-  return MONTHS[idx] ?? 'january';
+export function getDefaultCupStandard(code: LocaleCode): CupStandard {
+  return getLocaleConfig(code).defaultCupStandard;
 }
 
 export function detectBrowserLocale(): LocaleCode | null {
   if (typeof navigator === 'undefined') return null;
-  const raw = (navigator.languages && navigator.languages.length > 0
+  const candidates = navigator.languages && navigator.languages.length > 0
     ? navigator.languages
-    : [navigator.language]
-  ).filter(Boolean);
+    : [navigator.language];
 
-  for (const tag of raw) {
-    const base = tag.toLowerCase().split('-')[0];
-    if (isValidLocale(base)) {
+  for (const raw of candidates) {
+    if (!raw) continue;
+    const base = raw.toLowerCase().split('-')[0];
+    if (isLocaleCode(base)) {
       return base;
     }
   }

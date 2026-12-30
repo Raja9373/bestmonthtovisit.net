@@ -1,236 +1,216 @@
-import { useEffect, useState } from 'react';
-import { getTranslations } from '../i18n/translations.ts';
-import type { LocaleCode } from '../types/travel.ts';
-import { buildPath } from '../utils/scoring.ts';
-import { applySeoHead, buildBreadcrumbSchema } from '../utils/seo.ts';
-import { Breadcrumbs } from '../components/Breadcrumbs.tsx';
-
-export type StaticPageKey =
-  | 'about'
-  | 'methodology'
-  | 'contact'
-  | 'privacy-policy'
-  | 'terms';
+import React, { useEffect, useState } from 'react';
+import { CheckCircle2 } from 'lucide-react';
+import { Breadcrumbs } from '../components/Breadcrumbs';
+import { SITE_URL } from '../i18n/config';
+import { LocaleCode, StaticPageKey } from '../types/baking';
+import { buildPath } from '../utils/baking';
+import { applySeoHead } from '../utils/seo';
 
 interface StaticPolicyPageProps {
-  pageKey: StaticPageKey;
   locale: LocaleCode;
+  pageKey: StaticPageKey;
   onNavigate: (path: string) => void;
 }
 
-const CONTENT: Record<
+const STATIC_META: Record<
   StaticPageKey,
-  {
-    title: string;
-    metaDesc: string;
-    sections: { heading: string; body: string }[];
-  }
+  { title: string; description: string; heading: string; paragraphs: string[]; bullets?: string[] }
 > = {
   about: {
-    title: 'About bestmonthtovisit.net (2027) — Editorial Mission',
-    metaDesc:
-      'Learn how bestmonthtovisit.net builds independent seasonal travel guides using multi-decade climate normals, crowd density trends, and festival calendars.',
-    sections: [
-      {
-        heading: 'Independent Seasonal Travel Intelligence',
-        body: 'bestmonthtovisit.net exists to answer one high-stakes planning question clearly: which month delivers the right balance of weather, crowds, and budget for a given destination. We combine structured meteorological averages with practical travel timing insights so visitors never walk blindly into monsoon peaks, heatwaves, or surprise festival surcharges.',
-      },
-      {
-        heading: 'Editorial Principles',
-        body: 'Every destination guide prioritizes clear numeric evidence over vague adjectives. Temperatures, rainfall days, humidity, daylight duration, sea temperature, and UV exposure are displayed consistently in both Celsius and Fahrenheit alongside transparent crowd and price indices.',
-      },
-      {
-        heading: 'Global Accessibility',
-        body: 'Travel planning spans borders and languages. Our architecture supports 12 languages with full right-to-left typography for Arabic and Urdu, Western numerals (0–9) for unambiguous data scanning, and lightweight static rendering for fast mobile access worldwide.',
-      },
+    title: 'About bakingconverter.org (2027) | Precision Baking Math',
+    description:
+      'Learn why bakingconverter.org built a fast, ad-light, zero-API baking conversion reference trusted by home bakers and pastry kitchens across 12 languages.',
+    heading: 'About bakingconverter.org',
+    paragraphs: [
+      'bakingconverter.org is an independent, static baking reference designed for fast, repeatable kitchen accuracy on mobile phones, tablets, and desktop screens. Every calculator runs 100% locally in your browser with zero logins, zero paywalls, and zero lag.',
+      'Whether you are adapting an American cup recipe to a Metric kitchen scale, scaling an 8-inch cake into a 9×13-inch pan, or calculating true sourdough hydration, our goal is straightforward: give you exact numbers sourced from established baking standards without clutter.',
+      'We publish our core calculators and 40 ingredient guides across 12 subfolder locales including full RTL support for Arabic and Urdu while strictly keeping Western numerals (0–9) so measurements stay unmistakable at the counter.',
     ],
   },
   methodology: {
-    title: 'Methodology (2027): Travel Comfort Score & Climate Data',
-    metaDesc:
-      'Understand the exact formula behind our 0–100 Travel Comfort Score combining NOAA/Open-Meteo-style historical climate normals, crowds, and pricing.',
-    sections: [
-      {
-        heading: 'Travel Comfort Score Formula (0–100)',
-        body: 'Every destination-month pair receives a composite score weighted across three practical dimensions: Weather Comfort (55%), Inverse Crowd Index (25%), and Inverse Price Index (20%). Formula: round((weatherScore × 0.55) + ((100 − crowdIndex) × 0.25) + ((100 − priceIndex) × 0.20)). Scores are clamped between 10 and 99 for consistent cross-destination comparison.',
-      },
-      {
-        heading: 'Season Classifications & Warning Tags',
-        body: 'Months are labeled Peak, Shoulder, Off-Season, or Avoid based on historical climate suitability, monsoon cycles, cyclone windows, and extreme heat or cold thresholds. Warning tags flag specific disruptions such as peak typhoon months, severe humidity, coastal stinger seasons, or major holiday price spikes.',
-      },
-      {
-        heading: 'Data Sources & Editorial Update Process',
-        body: 'Monthly weather curves are compiled as editorial reference normals aligned with long-term NOAA and Open-Meteo-style multi-decade meteorological averages for daily highs, lows, precipitation days, rainfall volume (mm), relative humidity, sunshine hours, UV index, daylight duration, and coastal sea surface temperatures. Our editorial team audits lunar and floating cultural festivals, flight/hotel pricing indices, and seasonal closure windows annually ahead of each planning year.',
-      },
+    title: 'Density Methodology 2027 | King Arthur & USDA Standards',
+    description:
+      'How bakingconverter.org calculates cups to grams using King Arthur Baking, USDA FoodData Central, US Customary, Metric, UK Imperial, and Japanese volumes.',
+    heading: 'Measurement & Density Methodology',
+    paragraphs: [
+      'Volume-to-weight conversions vary whenever ingredients compress, settle, or trap air. To give bakers transparent control, every ingredient page compares both test-kitchen and laboratory density benchmarks alongside exact geometric cup volumes.',
+      'When converting between cup standards, we scale the ingredient density strictly by cup volume ratios relative to the US customary cup (236.59 mL).',
+    ],
+    bullets: [
+      'US Customary Cup: 236.59 mL (standard American measuring cups)',
+      'US Legal (FDA) Cup: 240 mL (nutrition facts panel labeling)',
+      'Metric Cup: 250 mL (Australia, Canada, New Zealand, modern metric cookbooks)',
+      'UK Imperial Cup: 284.13 mL (10 imperial fluid ounces)',
+      'Japanese Cup (Go): 200 mL (standard Japanese baking & rice cup)',
+      'King Arthur Baking Weight Chart: Test-kitchen spoon-and-level benchmark (e.g., 120 g/cup AP flour)',
+      'USDA FoodData Central: Laboratory reference weight benchmark (e.g., 125 g/cup AP flour)',
+      'Yeast Conversion Ratio: 1 g instant = 1.25 g active dry = 3 g fresh compressed yeast',
     ],
   },
   contact: {
-    title: 'Contact bestmonthtovisit.net — Corrections & Editorial',
-    metaDesc:
-      'Reach the bestmonthtovisit.net editorial desk to report seasonal data updates, verify festival dates, suggest destinations, or discuss media partnerships.',
-    sections: [
-      {
-        heading: 'Editorial Corrections & Destination Requests',
-        body: 'If you notice a shifting local festival date, updated seasonal closure, or would like to request coverage for a specific city or island region, use the inquiry form below or write to editorial@bestmonthtovisit.net.',
-      },
-      {
-        heading: 'Advertising & Media Inquiries',
-        body: 'For sponsorship, licensing, or press inquiries, please email partnerships@bestmonthtovisit.net with the subject line referencing your organization and region.',
-      },
+    title: 'Contact bakingconverter.org (2027) | Density Corrections',
+    description:
+      'Send ingredient requests, density corrections, or translation feedback to the bakingconverter.org editorial team. We review every baking data update.',
+    heading: 'Contact & Data Corrections',
+    paragraphs: [
+      'Spotted an ingredient density discrepancy, regional cup variation, or missing specialty flour? Let us know using the local feedback form below. Our team reviews baking science references from King Arthur, USDA, and European pastry guides regularly.',
+      'Direct email: editorial@bakingconverter.org',
     ],
   },
   'privacy-policy': {
-    title: 'Privacy Policy (2027) — bestmonthtovisit.net Data Guide',
-    metaDesc:
-      'Read our privacy policy covering cookies, local storage preferences, Google AdSense advertising disclosures, third-party links, and visitor privacy rights.',
-    sections: [
-      {
-        heading: 'Information We Collect',
-        body: 'bestmonthtovisit.net is a static reference publication. We do not require account registration or store sensitive personal profiles. Client-side preferences—such as your preferred temperature unit (°C or °F) and dismissal of the language suggestion banner—are stored locally in your browser via localStorage or sessionStorage.',
-      },
-      {
-        heading: 'Advertising & Google AdSense',
-        body: 'Third-party vendors, including Google, use cookies to serve ads based on a user’s prior visits to this website or other websites. Google’s use of advertising cookies enables it and its partners to serve ads based on visits to this site and/or other sites on the Internet. Users may opt out of personalized advertising by visiting Google Ads Settings.',
-      },
-      {
-        heading: 'External Links & Policy Updates',
-        body: 'Our pages may link to official tourism boards or weather agencies for real-time forecasts. We encourage reviewing the privacy policies of any external sites you visit. This policy was last updated in December 2026.',
-      },
+    title: 'Privacy Policy (2027) | bakingconverter.org Data Guide',
+    description:
+      'Read how bakingconverter.org handles local preferences, cookies, analytics, and Google AdSense disclosures transparently with zero account tracking.',
+    heading: 'Privacy Policy',
+    paragraphs: [
+      'bakingconverter.org does not require user accounts, passwords, or cloud profiles. All calculations (recipes, dough hydration, pan scaling, and unit conversions) happen strictly inside your browser session and are never uploaded to external servers.',
+      'We store a single optional browser preference flag (localStorage/sessionStorage) solely to remember if you dismissed the language suggestion banner.',
+      'Advertising Disclosure: This site participates in Google AdSense (Publisher ID: pub-9048615701580913). Third-party vendors, including Google, may use cookies to serve ads based on prior visits to this or other websites. You may manage or opt out of personalized advertising via Google Ad Settings.',
+      'Static trust pages, policy documents, and 404 error screens intentionally display zero advertisements.',
     ],
   },
   terms: {
-    title: 'Terms of Use (2027) — bestmonthtovisit.net Travel Atlas',
-    metaDesc:
-      'Review the terms of use governing historical climate reference data, seasonal planning disclaimers, intellectual property, and use of bestmonthtovisit.net.',
-    sections: [
-      {
-        heading: 'Planning Reference Disclaimer',
-        body: 'All temperature averages, rainfall counts, crowd estimates, daily budget averages, and festival windows published on bestmonthtovisit.net are historical planning guides—not live weather forecasts or financial quotes. Always verify official meteorological advisories, visa requirements, and exact event dates prior to travel.',
-      },
-      {
-        heading: 'Intellectual Property & Acceptable Use',
-        body: 'Original editorial copy, composite scoring datasets, layout assets, and comparison tools remain the property of bestmonthtovisit.net. Automated scraping designed to degrade service availability or republish full datasets without attribution is prohibited.',
-      },
-      {
-        heading: 'Limitation of Liability',
-        body: 'bestmonthtovisit.net provides content on an “as is” basis without warranties of any kind. We are not liable for travel disruptions, price fluctuations, or weather events affecting your itinerary.',
-      },
+    title: 'Terms of Use (2027) | bakingconverter.org Guidelines',
+    description:
+      'Terms of use for bakingconverter.org calculators, ingredient density tables, and printable reference cards. Free for personal and commercial kitchen use.',
+    heading: 'Terms of Use',
+    paragraphs: [
+      'All calculators, tables, and printable cards on bakingconverter.org are provided free of charge for personal home baking, culinary education, and commercial bakery reference.',
+      'Ingredient weights vary slightly by brand, milling coarseness, humidity, and scooping technique. We recommend calibrating final critical formulas—especially commercial pastry production and dietary/allergen baking—with a verified kitchen scale.',
+      'Content and structured datasets are provided "as is" without warranty of any kind. You may link freely to any page using its canonical https://www.bakingconverter.org/ URL.',
     ],
   },
 };
 
-export function StaticPolicyPage({
-  pageKey,
+export const StaticPolicyPage: React.FC<StaticPolicyPageProps> = ({
   locale,
+  pageKey,
   onNavigate,
-}: StaticPolicyPageProps) {
-  const t = getTranslations(locale);
-  const info = CONTENT[pageKey];
+}) => {
+  const meta = STATIC_META[pageKey];
   const [submitted, setSubmitted] = useState(false);
+  const [name, setName] = useState('');
+  const [email, setEmail] = useState('');
+  const [message, setMessage] = useState('');
 
   useEffect(() => {
-    const path = buildPath(locale, pageKey);
     applySeoHead({
+      title: meta.title,
+      description: meta.description,
       locale,
-      canonicalPath: path,
-      unlocalizedPath: pageKey,
-      title: info.title,
-      description: info.metaDesc,
-      ogType: 'website',
-      schemas: [
-        buildBreadcrumbSchema([
-          { name: 'Home', path: buildPath(locale, '') },
-          { name: t[pageKey === 'privacy-policy' ? 'privacyPolicy' : pageKey], path },
-        ]),
+      subpath: pageKey,
+      ogType: 'article',
+      articleHeadline: meta.heading,
+      breadcrumbs: [
+        { name: 'Home', url: `${SITE_URL}${buildPath(locale, '')}` },
+        { name: meta.heading, url: `${SITE_URL}${buildPath(locale, pageKey)}` },
       ],
     });
-  }, [info, locale, pageKey, t]);
+  }, [locale, pageKey, meta]);
 
   return (
-    <main className="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8 pt-6 pb-16">
+    <div className="mx-auto max-w-3xl px-4 py-8 sm:px-6">
       <Breadcrumbs
         items={[
           { label: 'Home', href: buildPath(locale, '') },
-          { label: info.title.split('—')[0].trim() },
+          { label: meta.heading },
         ]}
         onNavigate={onNavigate}
       />
 
-      <h1 className="text-3xl sm:text-4xl font-semibold text-slate-900 leading-tight">
-        {info.title}
-      </h1>
-      <p className="mt-3 text-base text-slate-600 leading-relaxed">{info.metaDesc}</p>
+      <article className="rounded-2xl border border-slate-200 bg-white p-6 sm:p-8">
+        <h1 className="font-editorial text-3xl font-bold text-slate-900">{meta.heading}</h1>
+        <p className="mt-2 font-mono text-xs text-slate-500">Last updated: January 2027 · Zero advertisements on this page</p>
 
-      <div className="mt-10 space-y-8 border-t border-slate-200 pt-8">
-        {info.sections.map((sec) => (
-          <section key={sec.heading}>
-            <h2 className="text-xl font-semibold text-slate-900">{sec.heading}</h2>
-            <p className="mt-2.5 text-[15px] leading-relaxed text-slate-700">
-              {sec.body}
-            </p>
-          </section>
-        ))}
+        <div className="mt-6 space-y-4 text-base leading-relaxed text-slate-700">
+          {meta.paragraphs.map((p, i) => (
+            <p key={i}>{p}</p>
+          ))}
+        </div>
+
+        {meta.bullets && (
+          <ul className="mt-6 space-y-2 rounded-xl border border-slate-200 bg-slate-50 p-5 text-sm text-slate-800">
+            {meta.bullets.map((b, i) => (
+              <li key={i} className="flex gap-2.5">
+                <span className="font-mono text-xs font-semibold text-amber-800">•</span>
+                <span>{b}</span>
+              </li>
+            ))}
+          </ul>
+        )}
 
         {pageKey === 'contact' && (
-          <section className="rounded-xl border border-slate-200 bg-white p-6">
-            <h2 className="text-lg font-semibold text-slate-900">Send a Message</h2>
+          <div className="mt-8 border-t border-slate-200 pt-6">
             {submitted ? (
-              <p className="mt-3 rounded-md bg-[#ECFDF5] border border-[#BBF7D0] px-4 py-3 text-sm text-[#14532D]">
-                Thank you. Your message has been recorded for our editorial review queue.
-              </p>
+              <div className="flex items-start gap-3 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-900">
+                <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-emerald-600" aria-hidden="true" />
+                <div>
+                  <p className="font-semibold">Feedback captured locally</p>
+                  <p className="mt-0.5 text-emerald-800">
+                    Thank you! This static demo records form confirmation client-side without external submission. Email corrections directly to editorial@bakingconverter.org.
+                  </p>
+                </div>
+              </div>
             ) : (
               <form
                 onSubmit={(e) => {
                   e.preventDefault();
                   setSubmitted(true);
                 }}
-                className="mt-4 space-y-4"
+                className="space-y-4"
               >
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                  <label className="flex flex-col gap-1 text-xs font-medium text-slate-600">
-                    <span>Name</span>
+                  <div>
+                    <label htmlFor="c-name" className="mb-1 block text-xs font-semibold uppercase tracking-wide text-slate-600">
+                      Name
+                    </label>
                     <input
-                      required
+                      id="c-name"
                       type="text"
-                      className="rounded-md border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-900 focus:border-[#1E3A5F] focus:bg-white focus:outline-none"
-                    />
-                  </label>
-                  <label className="flex flex-col gap-1 text-xs font-medium text-slate-600">
-                    <span>Email</span>
-                    <input
                       required
-                      type="email"
-                      className="rounded-md border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-900 focus:border-[#1E3A5F] focus:bg-white focus:outline-none"
+                      value={name}
+                      onChange={(e) => setName(e.target.value)}
+                      className="h-11 w-full rounded-xl border border-slate-300 bg-slate-50 px-3 text-sm text-slate-900"
                     />
-                  </label>
+                  </div>
+                  <div>
+                    <label htmlFor="c-email" className="mb-1 block text-xs font-semibold uppercase tracking-wide text-slate-600">
+                      Email
+                    </label>
+                    <input
+                      id="c-email"
+                      type="email"
+                      required
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      className="h-11 w-full rounded-xl border border-slate-300 bg-slate-50 px-3 text-sm text-slate-900"
+                    />
+                  </div>
                 </div>
-                <label className="flex flex-col gap-1 text-xs font-medium text-slate-600">
-                  <span>Topic</span>
-                  <select className="rounded-md border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-900 focus:border-[#1E3A5F] focus:bg-white focus:outline-none">
-                    <option>Data correction or festival update</option>
-                    <option>Request a new destination</option>
-                    <option>Partnership or media inquiry</option>
-                  </select>
-                </label>
-                <label className="flex flex-col gap-1 text-xs font-medium text-slate-600">
-                  <span>Message</span>
+                <div>
+                  <label htmlFor="c-msg" className="mb-1 block text-xs font-semibold uppercase tracking-wide text-slate-600">
+                    Ingredient correction or message
+                  </label>
                   <textarea
-                    required
+                    id="c-msg"
                     rows={4}
-                    className="rounded-md border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-900 focus:border-[#1E3A5F] focus:bg-white focus:outline-none"
+                    required
+                    value={message}
+                    onChange={(e) => setMessage(e.target.value)}
+                    className="w-full rounded-xl border border-slate-300 bg-slate-50 p-3 text-sm text-slate-900"
                   />
-                </label>
+                </div>
                 <button
                   type="submit"
-                  className="rounded-md bg-[#1E3A5F] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#152B47] cursor-pointer"
+                  className="inline-flex h-11 items-center rounded-xl bg-slate-900 px-5 text-sm font-semibold text-white hover:bg-amber-800 transition-colors"
                 >
-                  Send message
+                  Submit Note
                 </button>
               </form>
             )}
-          </section>
+          </div>
         )}
-      </div>
-    </main>
+      </article>
+    </div>
   );
-}
+};
