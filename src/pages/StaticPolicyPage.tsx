@@ -27,9 +27,9 @@ const CONTENT: Record<
   }
 > = {
   about: {
-    title: 'About bestmonthtovisit.net — Editorial Mission & Standards',
+    title: 'About bestmonthtovisit.net (2027) — Editorial Mission',
     metaDesc:
-      'Learn how bestmonthtovisit.net builds independent seasonal travel guides using climate normals, crowd density trends, and festival calendars.',
+      'Learn how bestmonthtovisit.net builds independent seasonal travel guides using multi-decade climate normals, crowd density trends, and festival calendars.',
     sections: [
       {
         heading: 'Independent Seasonal Travel Intelligence',
@@ -46,28 +46,28 @@ const CONTENT: Record<
     ],
   },
   methodology: {
-    title: 'Scoring Methodology — Travel Comfort Score Explained',
+    title: 'Methodology (2027): Travel Comfort Score & Climate Data',
     metaDesc:
-      'Understand the exact formula behind our 0–100 Travel Comfort Score combining weather comfort, crowd pressure, and hotel/flight price indices.',
+      'Understand the exact formula behind our 0–100 Travel Comfort Score combining NOAA/Open-Meteo-style historical climate normals, crowds, and pricing.',
     sections: [
       {
         heading: 'Travel Comfort Score Formula (0–100)',
-        body: 'Every destination-month pair receives a composite score weighted across three practical dimensions: Weather Comfort (55%), Inverse Crowd Index (25%), and Inverse Price Index (20%). Formula: round((weatherScore × 0.55) + ((100 − crowdIndex) × 0.25) + ((100 − priceIndex) × 0.20)).',
+        body: 'Every destination-month pair receives a composite score weighted across three practical dimensions: Weather Comfort (55%), Inverse Crowd Index (25%), and Inverse Price Index (20%). Formula: round((weatherScore × 0.55) + ((100 − crowdIndex) × 0.25) + ((100 − priceIndex) × 0.20)). Scores are clamped between 10 and 99 for consistent cross-destination comparison.',
       },
       {
         heading: 'Season Classifications & Warning Tags',
-        body: 'Months are labeled Peak, Shoulder, Off-Season, or Avoid based on historical climate suitability, monsoon cycles, cyclone windows, and extreme heat or cold thresholds. Warning tags flag specific disruptions such as peak typhoon months, severe humidity, or holiday price spikes.',
+        body: 'Months are labeled Peak, Shoulder, Off-Season, or Avoid based on historical climate suitability, monsoon cycles, cyclone windows, and extreme heat or cold thresholds. Warning tags flag specific disruptions such as peak typhoon months, severe humidity, coastal stinger seasons, or major holiday price spikes.',
       },
       {
-        heading: 'Data Sources & Annual Review',
-        body: 'Climate figures reflect long-term multi-decade meteorological normals for daily highs, lows, precipitation days, rainfall volume, relative humidity, sunshine hours, and coastal sea surface temperatures. Lunar and floating cultural festival windows are audited annually to note crowd and booking lead-time impacts.',
+        heading: 'Data Sources & Editorial Update Process',
+        body: 'Monthly weather curves are compiled as editorial reference normals aligned with long-term NOAA and Open-Meteo-style multi-decade meteorological averages for daily highs, lows, precipitation days, rainfall volume (mm), relative humidity, sunshine hours, UV index, daylight duration, and coastal sea surface temperatures. Our editorial team audits lunar and floating cultural festivals, flight/hotel pricing indices, and seasonal closure windows annually ahead of each planning year.',
       },
     ],
   },
   contact: {
-    title: 'Contact bestmonthtovisit.net — Corrections & Partnerships',
+    title: 'Contact bestmonthtovisit.net — Corrections & Editorial',
     metaDesc:
-      'Reach the bestmonthtovisit.net editorial desk to report seasonal data updates, suggest new destinations, or inquire about partnerships.',
+      'Reach the bestmonthtovisit.net editorial desk to report seasonal data updates, verify festival dates, suggest destinations, or discuss media partnerships.',
     sections: [
       {
         heading: 'Editorial Corrections & Destination Requests',
@@ -80,9 +80,9 @@ const CONTENT: Record<
     ],
   },
   'privacy-policy': {
-    title: 'Privacy Policy — bestmonthtovisit.net',
+    title: 'Privacy Policy (2027) — bestmonthtovisit.net Data Guide',
     metaDesc:
-      'Read our privacy policy covering cookies, local storage preferences, Google AdSense disclosures, and visitor privacy rights.',
+      'Read our privacy policy covering cookies, local storage preferences, Google AdSense advertising disclosures, third-party links, and visitor privacy rights.',
     sections: [
       {
         heading: 'Information We Collect',
@@ -99,9 +99,9 @@ const CONTENT: Record<
     ],
   },
   terms: {
-    title: 'Terms of Use — bestmonthtovisit.net',
+    title: 'Terms of Use (2027) — bestmonthtovisit.net Travel Atlas',
     metaDesc:
-      'Review the terms of use governing climate reference data, planning disclaimers, and intellectual property on bestmonthtovisit.net.',
+      'Review the terms of use governing historical climate reference data, seasonal planning disclaimers, intellectual property, and use of bestmonthtovisit.net.',
     sections: [
       {
         heading: 'Planning Reference Disclaimer',
@@ -136,6 +136,7 @@ export function StaticPolicyPage({
       unlocalizedPath: pageKey,
       title: info.title,
       description: info.metaDesc,
+      ogType: 'website',
       schemas: [
         buildBreadcrumbSchema([
           { name: 'Home', path: buildPath(locale, '') },

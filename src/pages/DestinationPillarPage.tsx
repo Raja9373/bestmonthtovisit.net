@@ -1,6 +1,7 @@
 import { useEffect, useMemo } from 'react';
 import { Printer } from 'lucide-react';
 import { DESTINATIONS } from '../data/index.ts';
+import { getDestinationImage } from '../data/images.ts';
 import { TARGET_YEAR } from '../i18n/config.ts';
 import { getTranslations } from '../i18n/translations.ts';
 import type { Destination, FAQItem, LocaleCode, TempUnit } from '../types/travel.ts';
@@ -139,10 +140,12 @@ export function DestinationPillarPage({
         </div>
 
         <div className="lg:col-span-5">
-          {destination.imageUrl ? (
+          {(() => {
+            const heroPhoto = getDestinationImage(destination.slug) ?? destination.imageUrl;
+            return heroPhoto ? (
             <div className="overflow-hidden rounded-xl border border-slate-200 aspect-[4/3] lg:h-full">
               <img
-                src={destination.imageUrl}
+                src={heroPhoto}
                 alt={`${destination.name}, ${destination.country}`}
                 referrerPolicy="no-referrer"
                 className="h-full w-full object-cover"
@@ -165,7 +168,8 @@ export function DestinationPillarPage({
                 {destination.isCoastal ? 'Coastal' : 'Inland'}
               </div>
             </div>
-          )}
+          );
+          })()}
         </div>
       </div>
 

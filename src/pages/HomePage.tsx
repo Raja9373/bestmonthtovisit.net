@@ -6,6 +6,7 @@ import {
   REGIONS,
   TRENDING_COMPARISONS,
 } from '../data/index.ts';
+import { HERO_IMAGE_URL } from '../data/images.ts';
 import { getCurrentMonthSlug, MONTHS, TARGET_YEAR } from '../i18n/config.ts';
 import { getTranslations } from '../i18n/translations.ts';
 import type {
@@ -42,7 +43,7 @@ interface HomePageProps {
   onNavigate: (path: string) => void;
 }
 
-const HERO_IMAGE = '/src/assets/images/hero_atlas_coast_1798621864422.jpg';
+const HERO_IMAGE = HERO_IMAGE_URL;
 
 export function HomePage({ locale, unit, onUnitChange, onNavigate }: HomePageProps) {
   const t = getTranslations(locale);
@@ -127,6 +128,7 @@ export function HomePage({ locale, unit, onUnitChange, onNavigate }: HomePagePro
       unlocalizedPath: '',
       title,
       description,
+      ogType: 'website',
       schemas: [
         buildWebAppSchema('bestmonthtovisit.net', description, path),
         buildBreadcrumbSchema([{ name: 'Home', path }]),
@@ -245,10 +247,10 @@ export function HomePage({ locale, unit, onUnitChange, onNavigate }: HomePagePro
 
       <QuickAnswerBox
         label={t.quickAnswerLabel}
-        summary={`Choosing the right month cuts costs, avoids monsoon or heat extremes, and trims museum queues. In ${t.months[currentMonth]}, our Travel Comfort Score highlights ${topForCurrentMonth
+        summary={`Choosing the right month cuts travel costs, avoids monsoon or heat extremes, and shortens museum queues across 100 global destinations. In ${t.months[currentMonth]}, our composite Travel Comfort Score highlights ${topForCurrentMonth
           .slice(0, 3)
           .map((x) => `${x.destination.name} (${x.score}/100)`)
-          .join(', ')} as top picks across weather, crowds, and value.`}
+          .join(', ')} as standout picks balancing clear weather, manageable crowds, and fair hotel value.`}
       />
 
       {/* Best Places in Current Month */}
@@ -452,7 +454,7 @@ export function HomePage({ locale, unit, onUnitChange, onNavigate }: HomePagePro
         </div>
       </section>
 
-      {/* Complete 20-Destination Atlas */}
+      {/* Complete 100-Destination Atlas */}
       <section id="atlas" className="mt-14 scroll-mt-20">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>

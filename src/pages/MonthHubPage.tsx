@@ -104,8 +104,13 @@ export function MonthHubPage({
   );
 
   useEffect(() => {
-    const title = `Where to Go in ${t.months[month]} (${TARGET_YEAR}): Best Destinations`;
-    const description = `Compare the best destinations to visit in ${t.months[month]}. Filter ${DESTINATIONS.length} global cities by weather feel, daily budget, crowd level, and region with live comfort scores.`;
+    const mName = t.months[month];
+    const baseTitle = `Best Places to Visit in ${mName} (${TARGET_YEAR}): Top Destinations`;
+    const title =
+      baseTitle.length > 62
+        ? `Best Places to Visit in ${mName} (${TARGET_YEAR}): Weather & Costs`
+        : baseTitle;
+    const description = `Compare the best destinations to visit in ${mName}. Filter ${DESTINATIONS.length} global cities by weather feel, daily budget, crowd level, and region with live comfort scores.`;
     const path = buildPath(locale, `where-to-go-in/${month}`);
     applySeoHead({
       locale,
@@ -113,6 +118,7 @@ export function MonthHubPage({
       unlocalizedPath: `where-to-go-in/${month}`,
       title,
       description,
+      ogType: 'website',
       schemas: [
         buildWebAppSchema(`${t.months[month]} Travel Finder`, description, path),
         buildBreadcrumbSchema([
@@ -169,9 +175,9 @@ export function MonthHubPage({
 
       <QuickAnswerBox
         label={t.quickAnswerLabel}
-        summary={`The highest-rated places to visit in ${t.months[month]} are ${topThreeAll
+        summary={`The highest-rated places to visit in ${t.months[month]} across our ${DESTINATIONS.length}-city atlas are ${topThreeAll
           .map((x) => `${x.name} (${x.score}/100)`)
-          .join(', ')}. Each score weighs weather comfort, crowd density, and relative hotel pricing so you can choose between ideal skies and quieter shoulder value.`}
+          .join(', ')}. Each score weighs historical weather comfort, typical crowd density, and relative hotel pricing so you can compare peak sunshine against quieter shoulder-season value.`}
       />
 
       {/* Interactive Filter Toolbar */}

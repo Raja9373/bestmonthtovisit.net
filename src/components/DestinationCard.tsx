@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { ArrowRight } from 'lucide-react';
 import type { Destination, LocaleCode, MonthSlug, TempUnit } from '../types/travel.ts';
+import { getDestinationImage } from '../data/images.ts';
 import { getTranslations } from '../i18n/translations.ts';
 import {
   buildPath,
@@ -88,6 +89,8 @@ export function DestinationCard({
   const seasonStyle = getSeasonStyle(mData.season);
   const href = buildPath(locale, `best-time-to-visit/${destination.slug}/${month}`);
 
+  const resolvedImage = getDestinationImage(destination.slug) ?? destination.imageUrl;
+
   return (
     <a
       href={href}
@@ -98,10 +101,10 @@ export function DestinationCard({
       className="group flex flex-col overflow-hidden rounded-lg border border-slate-200 bg-white transition-colors hover:border-[#1E3A5F]/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1E3A5F]"
     >
       <div className="relative aspect-[4/3] w-full overflow-hidden bg-slate-100">
-        {destination.imageUrl && !imgError ? (
+        {resolvedImage && !imgError ? (
           <>
             <img
-              src={destination.imageUrl}
+              src={resolvedImage}
               alt={`${destination.name}, ${destination.country} editorial landscape`}
               referrerPolicy="no-referrer"
               loading="lazy"

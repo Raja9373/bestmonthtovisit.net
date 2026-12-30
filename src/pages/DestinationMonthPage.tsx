@@ -79,8 +79,31 @@ export function DestinationMonthPage({
   );
 
   useEffect(() => {
-    const title = `${destination.name} in ${t.months[month]} (${TARGET_YEAR}): Weather & Tips`;
-    const description = `Visiting ${destination.name} in ${t.months[month]}? Average ${formatTemp(mData.highC, unit)}/${formatTemp(mData.lowC, unit)}, ${mData.rainDays} rain days, Travel Comfort Score ${score}/100, festivals & packing guide.`;
+    const mName = t.months[month];
+    const titleCandidates = [
+      `Best Time to Visit ${destination.name} in ${mName} (${TARGET_YEAR}): Weather & Costs`,
+      `Best Time to Visit ${destination.name} in ${mName} (${TARGET_YEAR}): Weather`,
+      `Visiting ${destination.name} in ${mName} (${TARGET_YEAR}): Weather & Crowds`,
+      `${destination.name} in ${mName} (${TARGET_YEAR}): Weather, Crowds & Costs`,
+      `${destination.name} in ${mName} (${TARGET_YEAR}): Weather & Travel Tips`,
+      `${destination.name} in ${mName} (${TARGET_YEAR}): Weather & Costs`,
+      `${destination.name} in ${mName} (${TARGET_YEAR}): Weather Guide`,
+    ];
+    const title =
+      titleCandidates.find((c) => c.length >= 50 && c.length <= 62) ??
+      titleCandidates.find((c) => c.length <= 62) ??
+      titleCandidates[titleCandidates.length - 1].slice(0, 62);
+    const descCandidates = [
+      `Planning a trip to ${destination.name} in ${mName}? Check ${formatTemp(mData.highC, unit)}/${formatTemp(mData.lowC, unit)} highs/lows, ${mData.rainDays} rain days, ${mData.sunshineHrs}h daily sun, Comfort Score ${score}/100, crowd index, festivals & packing list.`,
+      `Planning ${destination.name} in ${mName}? Check ${formatTemp(mData.highC, unit)}/${formatTemp(mData.lowC, unit)} highs/lows, ${mData.rainDays} rain days, ${mData.sunshineHrs}h daily sun, Comfort Score ${score}/100, crowd index, festivals & packing list.`,
+      `Visiting ${destination.name} in ${mName}? Check average ${formatTemp(mData.highC, unit)}/${formatTemp(mData.lowC, unit)} temps, ${mData.rainDays} rain days, ${mData.sunshineHrs}h sun, Travel Comfort Score ${score}/100, festivals & packing tips.`,
+      `Visiting ${destination.name} in ${mName}? Average ${formatTemp(mData.highC, unit)}/${formatTemp(mData.lowC, unit)}, ${mData.rainDays} rain days, Comfort Score ${score}/100, crowds, festivals & packing guide.`,
+      `Guide to ${destination.name} in ${mName}: ${formatTemp(mData.highC, unit)}/${formatTemp(mData.lowC, unit)} temps, ${mData.rainDays} rain days, ${score}/100 Comfort Score, crowd index, festivals & packing tips.`,
+    ];
+    const description =
+      descCandidates.find((c) => c.length >= 140 && c.length <= 158) ??
+      descCandidates.find((c) => c.length <= 158) ??
+      descCandidates[descCandidates.length - 1].slice(0, 158);
     const path = buildPath(locale, `best-time-to-visit/${destination.slug}/${month}`);
     applySeoHead({
       locale,
@@ -187,7 +210,7 @@ export function DestinationMonthPage({
 
       <QuickAnswerBox
         label={t.quickAnswerLabel}
-        summary={`${t.months[month]} is ${seasonStyle.label.toLowerCase()} in ${destination.name} with a ${score}/100 Travel Comfort Score. Average highs reach ${formatTemp(mData.highC, unit)} (lows ${formatTemp(mData.lowC, unit)}) across ${mData.rainDays} rain days and ${mData.sunshineHrs} daily sunshine hours. Crowd pressure sits at ${mData.crowdIndex}/100 and pricing at ${mData.priceIndex}/100.`}
+        summary={`${t.months[month]} is ${seasonStyle.label.toLowerCase()} in ${destination.name}, earning a ${score}/100 Travel Comfort Score for ${TARGET_YEAR}. Expect average highs of ${formatTemp(mData.highC, unit)} and lows near ${formatTemp(mData.lowC, unit)}, with ${mData.rainDays} rain days and ${mData.sunshineHrs} daily sunshine hours. Crowd pressure averages ${mData.crowdIndex}/100 while typical pricing sits at ${mData.priceIndex}/100.`}
       />
 
       {/* Climate Metric Grid */}

@@ -121,8 +121,25 @@ export function ComparePage({
     const slugB = selected[1]?.slug ?? 'kyoto';
     const nameA = selected[0]?.name ?? 'Tokyo';
     const nameB = selected[1]?.name ?? 'Kyoto';
-    const title = `${nameA} vs ${nameB} (${TARGET_YEAR}): Weather, Cost & Crowds`;
-    const description = `Compare ${nameA} and ${nameB} side by side across temperature, rainfall, crowd index, daily budgets, festivals, and Travel Comfort Scores in ${t.months[month]}.`;
+    const mName = t.months[month];
+    const candidates = [
+      `${nameA} vs ${nameB} (${TARGET_YEAR}): Best Month, Weather, Cost & Crowds`,
+      `${nameA} vs ${nameB} (${TARGET_YEAR}): Best Month, Weather & Costs`,
+      `${nameA} vs ${nameB} (${TARGET_YEAR}): Weather, Cost & Crowds`,
+      `${nameA} vs ${nameB} (${TARGET_YEAR}): Weather & Crowds`,
+      `${nameA} vs ${nameB} (${TARGET_YEAR}): Weather Guide`,
+    ];
+    const title =
+      candidates.find((c) => c.length >= 50 && c.length <= 62) ??
+      candidates.find((c) => c.length <= 62) ??
+      candidates[0].slice(0, 62);
+    const fullDesc = `Compare ${nameA} and ${nameB} side by side across temperature, rainfall, crowd index, daily budgets, festivals, and Travel Comfort Scores in ${mName}.`;
+    const description =
+      fullDesc.length > 158
+        ? `Compare ${nameA} vs ${nameB} in ${mName} across monthly temperatures, rainfall, crowd levels, daily budgets, festivals, and comfort scores.`
+        : fullDesc.length < 140
+        ? `Compare ${nameA} and ${nameB} side by side in ${mName} across temperatures, rainfall days, crowd indices, daily travel budgets, festivals, and scores.`
+        : fullDesc;
     const path = buildPath(locale, `compare/${slugA}-vs-${slugB}`);
     applySeoHead({
       locale,
@@ -130,6 +147,7 @@ export function ComparePage({
       unlocalizedPath: `compare/${slugA}-vs-${slugB}`,
       title,
       description,
+      ogType: 'website',
       schemas: [
         buildWebAppSchema(`${nameA} vs ${nameB} Comparator`, description, path),
         buildBreadcrumbSchema([
@@ -177,7 +195,7 @@ export function ComparePage({
 
       <QuickAnswerBox
         label={t.quickAnswerLabel}
-        summary={`For a ${t.months[month]} trip, ${winner.destination.name} leads with a ${winner.score}/100 Travel Comfort Score (${formatTemp(winner.monthData.highC, unit)} high, ${winner.monthData.rainDays} rain days, $${winner.destination.avgDailyBudgetUsd}/day avg). Use the selectors below to swap cities or switch months.`}
+        summary={`For a ${t.months[month]} trip, ${winner.destination.name} leads this matchup with a ${winner.score}/100 Travel Comfort Score, averaging ${formatTemp(winner.monthData.highC, unit)} highs, ${winner.monthData.rainDays} rain days, and $${winner.destination.avgDailyBudgetUsd}/day in typical spending. Use the selectors below to compare rainfall, crowd pressure, festivals, and seasonal pricing side by side across two or three destinations.`}
       />
 
       {/* Interactive Controls */}

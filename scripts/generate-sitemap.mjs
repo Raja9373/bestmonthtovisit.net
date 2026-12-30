@@ -86,6 +86,15 @@ const xmlLines = [
 
 const emittedUrls = new Set();
 
+function escapeXml(str) {
+  return str
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;')
+    .replaceAll("'", '&apos;');
+}
+
 for (const route of unlocalizedRoutes) {
   const canonicalEn = `${SITE_URL}/en/${route.path}`;
   for (const locale of LOCALES) {
@@ -95,17 +104,17 @@ for (const route of unlocalizedRoutes) {
     }
     emittedUrls.add(loc);
     xmlLines.push('  <url>');
-    xmlLines.push(`    <loc>${loc}</loc>`);
+    xmlLines.push(`    <loc>${escapeXml(loc)}</loc>`);
     xmlLines.push(`    <lastmod>${today}</lastmod>`);
     xmlLines.push(`    <changefreq>${route.changefreq}</changefreq>`);
     xmlLines.push(`    <priority>${route.priority}</priority>`);
     for (const alt of LOCALES) {
       xmlLines.push(
-        `    <xhtml:link rel="alternate" hreflang="${alt}" href="${SITE_URL}/${alt}/${route.path}" />`,
+        `    <xhtml:link rel="alternate" hreflang="${alt}" href="${escapeXml(`${SITE_URL}/${alt}/${route.path}`)}" />`,
       );
     }
     xmlLines.push(
-      `    <xhtml:link rel="alternate" hreflang="x-default" href="${canonicalEn}" />`,
+      `    <xhtml:link rel="alternate" hreflang="x-default" href="${escapeXml(canonicalEn)}" />`,
     );
     xmlLines.push('  </url>');
   }

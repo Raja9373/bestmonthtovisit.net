@@ -3,6 +3,7 @@ import { getDestinationBySlug } from './data/index.ts';
 import { getCurrentMonthSlug, isValidLocale, isValidMonth, LOCALE_MAP } from './i18n/config.ts';
 import type { LocaleCode, RouteMatch, TempUnit } from './types/travel.ts';
 import { buildPath } from './utils/scoring.ts';
+import { applySeoHead } from './utils/seo.ts';
 import { Header } from './components/Header.tsx';
 import { LanguageBanner } from './components/LanguageBanner.tsx';
 import { Footer } from './components/Footer.tsx';
@@ -78,6 +79,37 @@ function parseRoute(pathname: string): { match: RouteMatch; unlocalizedPath: str
   return { match: { locale, page: 'not-found' }, unlocalizedPath };
 }
 
+function NotFoundView({ locale, onNavigate }: { locale: LocaleCode; onNavigate: (path: string) => void }) {
+  useEffect(() => {
+    applySeoHead({
+      locale,
+      canonicalPath: buildPath(locale, ''),
+      unlocalizedPath: '',
+      title: 'Page Not Found (404) — bestmonthtovisit.net',
+      description: 'The requested destination or month guide could not be found on bestmonthtovisit.net.',
+      noindex: true,
+    });
+  }, [locale]);
+
+  return (
+    <main className="mx-auto max-w-2xl px-4 py-20 text-center">
+      <h1 className="font-serif text-3xl font-semibold text-slate-900">
+        Page not found
+      </h1>
+      <p className="mt-3 text-sm text-slate-600">
+        We could not find that destination or month guide. Explore our full global atlas from the homepage.
+      </p>
+      <button
+        type="button"
+        onClick={() => onNavigate(buildPath(locale, ''))}
+        className="mt-6 rounded-md bg-[#1E3A5F] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#152B47] cursor-pointer"
+      >
+        Return home
+      </button>
+    </main>
+  );
+}
+
 export default function App() {
   const [pathname, setPathname] = useState<string>(() => window.location.pathname);
   const [unit, setUnit] = useState<TempUnit>(() => {
@@ -142,14 +174,7 @@ export default function App() {
       case 'destination': {
         const dest = getDestinationBySlug(match.slug);
         if (!dest) {
-          return (
-            <HomePage
-              locale={match.locale}
-              unit={unit}
-              onUnitChange={handleUnitChange}
-              onNavigate={handleNavigate}
-            />
-          );
+          return <NotFoundView locale={match.locale} onNavigate={handleNavigate} />;
         }
         return (
           <DestinationPillarPage
@@ -164,14 +189,7 @@ export default function App() {
       case 'destination-month': {
         const dest = getDestinationBySlug(match.slug);
         if (!dest || !match.month) {
-          return (
-            <HomePage
-              locale={match.locale}
-              unit={unit}
-              onUnitChange={handleUnitChange}
-              onNavigate={handleNavigate}
-            />
-          );
+          return <NotFoundView locale={match.locale} onNavigate={handleNavigate} />;
         }
         return (
           <DestinationMonthPage
@@ -218,23 +236,7 @@ export default function App() {
           />
         );
       default:
-        return (
-          <main className="mx-auto max-w-2xl px-4 py-20 text-center">
-            <h1 className="font-serif text-3xl font-semibold text-slate-900">
-              Page not found
-            </h1>
-            <p className="mt-3 text-sm text-slate-600">
-              We could not find that destination or month guide. Explore our full global atlas from the homepage.
-            </p>
-            <button
-              type="button"
-              onClick={() => handleNavigate(buildPath(match.locale, ''))}
-              className="mt-6 rounded-md bg-[#1E3A5F] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#152B47] cursor-pointer"
-            >
-              Return home
-            </button>
-          </main>
-        );
+        return <NotFoundView locale={match.locale} onNavigate={handleNavigate} />;
     }
   };
 
