@@ -49,24 +49,7 @@ jobs:
             git push
           fi
 
-      - name: Ping IndexNow with updated sitemap URLs (if INDEXNOW_KEY secret is set)
+      - name: Ping IndexNow with prioritized sitemap URLs (if INDEXNOW_KEY secret is set)
         env:
           INDEXNOW_KEY: ${{ secrets.INDEXNOW_KEY }}
-        run: |
-          if [ -n "$INDEXNOW_KEY" ]; then
-            curl -sSf -X POST "https://api.indexnow.org/indexnow" \
-              -H "Content-Type: application/json" \
-              -d '{
-                "host": "www.bestmonthtovisit.net",
-                "key": "'"$INDEXNOW_KEY"'",
-                "keyLocation": "https://www.bestmonthtovisit.net/'"$INDEXNOW_KEY"'.txt",
-                "urlList": [
-                  "https://www.bestmonthtovisit.net/en/",
-                  "https://www.bestmonthtovisit.net/en/where-to-go-in/january/",
-                  "https://www.bestmonthtovisit.net/en/best-time-to-visit/kyoto/",
-                  "https://www.bestmonthtovisit.net/en/compare/bali-vs-bangkok/"
-                ]
-              }'
-          else
-            echo "INDEXNOW_KEY secret not configured; skipping IndexNow ping."
-          fi
+        run: node scripts/ping-indexnow-priority.mjs
