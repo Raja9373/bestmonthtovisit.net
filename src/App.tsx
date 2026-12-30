@@ -2,67 +2,68 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Footer } from './components/Footer';
 import { Header } from './components/Header';
 import { LanguageBanner } from './components/LanguageBanner';
-import { getIngredientBySlug } from './data';
-import { getLocaleConfig, isLocaleCode } from './i18n/config';
+import { getCollectionBySlug, getComparePresetBySlug, getDestinationBySlug } from './data';
+import { ALL_REGION_SLUGS } from './data/collections';
+import { getLocaleConfig, isLocaleCode, isMonthSlug } from './i18n/config';
 import { getTranslations } from './i18n/translations';
-import { BakersPercentagePage } from './pages/BakersPercentagePage';
+import { BestForIndexPage } from './pages/BestForIndexPage';
+import { ComparePage } from './pages/ComparePage';
+import { CuratedHubPage } from './pages/CuratedHubPage';
+import { DestinationMonthPage } from './pages/DestinationMonthPage';
+import { DestinationPillarPage } from './pages/DestinationPillarPage';
 import { HomePage } from './pages/HomePage';
-import { IngredientConverterPage } from './pages/IngredientConverterPage';
-import { IngredientsDirectoryPage } from './pages/IngredientsDirectoryPage';
-import { OvenTempConverterPage } from './pages/OvenTempConverterPage';
-import { PanSizeConverterPage } from './pages/PanSizeConverterPage';
-import { RecipeConverterPage } from './pages/RecipeConverterPage';
+import { MonthHubPage } from './pages/MonthHubPage';
 import { StaticPolicyPage } from './pages/StaticPolicyPage';
-import { YeastButterConverterPage } from './pages/YeastButterConverterPage';
-import { LocaleCode, RouteMatch, StaticPageKey } from './types/baking';
-import { buildPath } from './utils/baking';
+import { CollectionSlug, LocaleCode, RegionSlug, RouteMatch, StaticPageKey } from './types/travel';
+import { TempUnit, buildPath } from './utils/scoring';
 import { applySeoHead } from './utils/seo';
 
 const STATIC_KEYS: StaticPageKey[] = ['about', 'methodology', 'contact', 'privacy-policy', 'terms'];
 
 function parseRoute(pathname: string): RouteMatch {
   const clean = pathname.replace(/\/+/g, '/').replace(/^\/|\/$/g, '');
-  if (!clean) {
-    return { page: 'home', locale: 'en', subpath: '' };
-  }
+  if (!clean) return { page: 'home', locale: 'en', subpath: '' };
 
-  const segments = clean.split('/');
-  const first = segments[0].toLowerCase();
+  const segs = clean.split('/');
+  const first = segs[0].toLowerCase();
+  if (!isLocaleCode(first)) return { page: 'not-found', locale: 'en', subpath: clean };
 
-  let locale: LocaleCode = 'en';
-  let rest: string[];
-
-  if (isLocaleCode(first)) {
-    locale = first;
-    rest = segments.slice(1);
-  } else {
-    return { page: 'not-found', locale: 'en', subpath: clean };
-  }
-
-  if (rest.length === 0) {
-    return { page: 'home', locale, subpath: '' };
-  }
+  const locale: LocaleCode = first;
+  const rest = segs.slice(1);
+  if (rest.length === 0) return { page: 'home', locale, subpath: '' };
 
   if (rest.length === 1) {
-    const seg = rest[0].toLowerCase();
-    if (seg === 'recipe-converter') return { page: 'recipe-converter', locale, subpath: '/recipe-converter' };
-    if (seg === 'oven-temperature-converter') return { page: 'oven-temp', locale, subpath: '/oven-temperature-converter' };
-    if (seg === 'pan-size-converter') return { page: 'pan-size', locale, subpath: '/pan-size-converter' };
-    if (seg === 'bakers-percentage-calculator') return { page: 'bakers-percentage', locale, subpath: '/bakers-percentage-calculator' };
-    if (seg === 'yeast-converter') return { page: 'yeast-converter', locale, subpath: '/yeast-converter' };
-    if (seg === 'ingredients') return { page: 'ingredients', locale, subpath: '/ingredients' };
-    if (STATIC_KEYS.includes(seg as StaticPageKey)) {
-      return { page: 'static', locale, staticKey: seg as StaticPageKey, subpath: `/${seg}` };
+    const s = rest[0].toLowerCase();
+    if (s === 'best-for') return { page: 'best-for-index', locale, subpath: 'best-for' };
+    if (STATIC_KEYS.includes(s as StaticPageKey)) return { page: 'static', locale, staticKey: s as StaticPageKey, subpath: s };
+    return { page: 'not-found', locale, subpath: rest.join('/') };
+  }
+
+  if (rest.length === 2) {
+    const [a, b] = [rest[0].toLowerCase(), rest[1].toLowerCase()];
+    if (a === 'best-time-to-visit' && getDestinationBySlug(b)) {
+      return { page: 'destination', locale, slug: b, subpath: `best-time-to-visit/${b}` };
+    }
+    if (a === 'where-to-go-in' && isMonthSlug(b)) {
+      return { page: 'month-hub', locale, month: b, subpath: `where-to-go-in/${b}` };
+    }
+    if (a === 'compare' && getComparePresetBySlug(b)) {
+      return { page: 'compare', locale, presetSlug: b, subpath: `compare/${b}` };
+    }
+    if (a === 'best-for' && getCollectionBySlug(b)) {
+      return { page: 'collection', locale, collectionSlug: b as CollectionSlug, subpath: `best-for/${b}` };
+    }
+    if (a === 'region' && ALL_REGION_SLUGS.includes(b as RegionSlug)) {
+      return { page: 'region', locale, regionSlug: b as RegionSlug, subpath: `region/${b}` };
     }
     return { page: 'not-found', locale, subpath: rest.join('/') };
   }
 
-  if (rest.length === 2 && rest[0].toLowerCase() === 'convert') {
-    const slug = rest[1].toLowerCase();
-    if (getIngredientBySlug(slug)) {
-      return { page: 'ingredient', locale, slug, subpath: `/convert/${slug}` };
+  if (rest.length === 3) {
+    const [a, b, c] = [rest[0].toLowerCase(), rest[1].toLowerCase(), rest[2].toLowerCase()];
+    if (a === 'best-time-to-visit' && getDestinationBySlug(b) && isMonthSlug(c)) {
+      return { page: 'destination-month', locale, slug: b, month: c, subpath: `best-time-to-visit/${b}/${c}` };
     }
-    return { page: 'not-found', locale, subpath: rest.join('/') };
   }
 
   return { page: 'not-found', locale, subpath: rest.join('/') };
@@ -73,10 +74,9 @@ const NotFoundView: React.FC<{ locale: LocaleCode; onNavigate: (path: string) =>
   onNavigate,
 }) => {
   const t = getTranslations(locale);
-
   useEffect(() => {
     applySeoHead({
-      title: 'Page Not Found | bakingconverter.org',
+      title: 'Page Not Found | bestmonthtovisit.net',
       description: t.notFoundDesc,
       locale,
       subpath: '404',
@@ -85,32 +85,20 @@ const NotFoundView: React.FC<{ locale: LocaleCode; onNavigate: (path: string) =>
   }, [locale, t.notFoundDesc]);
 
   return (
-    <div className="mx-auto max-w-2xl px-4 py-20 text-center sm:px-6">
-      <p className="font-mono text-xs font-semibold uppercase tracking-widest text-amber-800">404</p>
+    <div className="mx-auto max-w-2xl px-4 py-20 text-center">
+      <p className="font-mono text-xs font-semibold uppercase tracking-widest text-sky-800">404</p>
       <h1 className="mt-2 font-editorial text-4xl font-bold text-slate-900">{t.notFoundTitle}</h1>
       <p className="mt-3 text-base text-slate-600">{t.notFoundDesc}</p>
-      <div className="mt-8 flex flex-wrap justify-center gap-3">
-        <a
-          href={buildPath(locale, '')}
-          onClick={(e) => {
-            e.preventDefault();
-            onNavigate(buildPath(locale, ''));
-          }}
-          className="inline-flex h-11 items-center rounded-xl bg-slate-900 px-5 text-sm font-semibold text-white hover:bg-amber-800 transition-colors"
-        >
-          {t.backHome}
-        </a>
-        <a
-          href={buildPath(locale, 'ingredients')}
-          onClick={(e) => {
-            e.preventDefault();
-            onNavigate(buildPath(locale, 'ingredients'));
-          }}
-          className="inline-flex h-11 items-center rounded-xl border border-slate-300 bg-white px-5 text-sm font-semibold text-slate-800 hover:bg-slate-50 transition-colors"
-        >
-          Browse 40 Ingredients
-        </a>
-      </div>
+      <a
+        href={buildPath(locale, '')}
+        onClick={(e) => {
+          e.preventDefault();
+          onNavigate(buildPath(locale, ''));
+        }}
+        className="mt-8 inline-flex h-11 items-center rounded-xl bg-slate-900 px-5 text-sm font-semibold text-white hover:bg-sky-800"
+      >
+        {t.backHome}
+      </a>
     </div>
   );
 };
@@ -119,27 +107,40 @@ export function App() {
   const [pathname, setPathname] = useState<string>(() =>
     typeof window !== 'undefined' ? window.location.pathname : '/en/'
   );
+  const [unit, setUnit] = useState<TempUnit>(() => {
+    try {
+      return localStorage.getItem('bmtv_unit') === 'F' ? 'F' : 'C';
+    } catch {
+      return 'C';
+    }
+  });
 
   useEffect(() => {
     if (typeof window !== 'undefined' && (window.location.pathname === '/' || window.location.pathname === '')) {
       window.history.replaceState({}, '', '/en/');
       setPathname('/en/');
     }
-
-    const onPopState = () => {
-      setPathname(window.location.pathname);
-    };
-    window.addEventListener('popstate', onPopState);
-    return () => window.removeEventListener('popstate', onPopState);
+    const onPop = () => setPathname(window.location.pathname);
+    window.addEventListener('popstate', onPop);
+    return () => window.removeEventListener('popstate', onPop);
   }, []);
 
   const route = useMemo(() => parseRoute(pathname), [pathname]);
-  const localeConfig = getLocaleConfig(route.locale);
+  const loc = getLocaleConfig(route.locale);
 
   useEffect(() => {
-    document.documentElement.lang = localeConfig.hreflang;
-    document.documentElement.dir = localeConfig.dir;
-  }, [localeConfig]);
+    document.documentElement.lang = loc.hreflang;
+    document.documentElement.dir = loc.dir;
+  }, [loc]);
+
+  const handleUnitChange = useCallback((u: TempUnit) => {
+    setUnit(u);
+    try {
+      localStorage.setItem('bmtv_unit', u);
+    } catch {
+      // ignore
+    }
+  }, []);
 
   const handleNavigate = useCallback((nextPath: string) => {
     const clean = nextPath.endsWith('/') ? nextPath : `${nextPath}/`;
@@ -150,29 +151,35 @@ export function App() {
     }
   }, []);
 
-  const normalizedSubpath = route.subpath.replace(/^\/+|\/+$/g, '');
+  const subpath = route.subpath.replace(/^\/+|\/+$/g, '');
 
   const renderPage = () => {
     switch (route.page) {
       case 'home':
-        return <HomePage locale={route.locale} onNavigate={handleNavigate} />;
-      case 'ingredient': {
-        const ing = getIngredientBySlug(route.slug);
-        if (!ing) return <NotFoundView locale={route.locale} onNavigate={handleNavigate} />;
-        return <IngredientConverterPage locale={route.locale} ingredient={ing} onNavigate={handleNavigate} />;
+        return <HomePage locale={route.locale} unit={unit} onNavigate={handleNavigate} />;
+      case 'destination': {
+        const dest = getDestinationBySlug(route.slug);
+        if (!dest) return <NotFoundView locale={route.locale} onNavigate={handleNavigate} />;
+        return <DestinationPillarPage locale={route.locale} destination={dest} unit={unit} onNavigate={handleNavigate} />;
       }
-      case 'recipe-converter':
-        return <RecipeConverterPage locale={route.locale} onNavigate={handleNavigate} />;
-      case 'oven-temp':
-        return <OvenTempConverterPage locale={route.locale} onNavigate={handleNavigate} />;
-      case 'pan-size':
-        return <PanSizeConverterPage locale={route.locale} onNavigate={handleNavigate} />;
-      case 'bakers-percentage':
-        return <BakersPercentagePage locale={route.locale} onNavigate={handleNavigate} />;
-      case 'yeast-converter':
-        return <YeastButterConverterPage locale={route.locale} onNavigate={handleNavigate} />;
-      case 'ingredients':
-        return <IngredientsDirectoryPage locale={route.locale} onNavigate={handleNavigate} />;
+      case 'destination-month': {
+        const dest = getDestinationBySlug(route.slug);
+        if (!dest) return <NotFoundView locale={route.locale} onNavigate={handleNavigate} />;
+        return <DestinationMonthPage locale={route.locale} destination={dest} month={route.month} unit={unit} onNavigate={handleNavigate} />;
+      }
+      case 'month-hub':
+        return <MonthHubPage locale={route.locale} month={route.month} unit={unit} onNavigate={handleNavigate} />;
+      case 'compare': {
+        const preset = getComparePresetBySlug(route.presetSlug);
+        if (!preset) return <NotFoundView locale={route.locale} onNavigate={handleNavigate} />;
+        return <ComparePage locale={route.locale} preset={preset} unit={unit} onNavigate={handleNavigate} />;
+      }
+      case 'best-for-index':
+        return <BestForIndexPage locale={route.locale} onNavigate={handleNavigate} />;
+      case 'collection':
+        return <CuratedHubPage locale={route.locale} unit={unit} collectionSlug={route.collectionSlug} onNavigate={handleNavigate} />;
+      case 'region':
+        return <CuratedHubPage locale={route.locale} unit={unit} regionSlug={route.regionSlug} onNavigate={handleNavigate} />;
       case 'static':
         return <StaticPolicyPage locale={route.locale} pageKey={route.staticKey} onNavigate={handleNavigate} />;
       default:
@@ -182,16 +189,8 @@ export function App() {
 
   return (
     <div className="flex min-h-screen flex-col bg-slate-50 text-slate-900">
-      <LanguageBanner
-        currentLocale={route.locale}
-        subpath={normalizedSubpath}
-        onNavigate={handleNavigate}
-      />
-      <Header
-        locale={route.locale}
-        subpath={normalizedSubpath}
-        onNavigate={handleNavigate}
-      />
+      <LanguageBanner currentLocale={route.locale} subpath={subpath} onNavigate={handleNavigate} />
+      <Header locale={route.locale} subpath={subpath} unit={unit} onUnitChange={handleUnitChange} onNavigate={handleNavigate} />
       <main className="flex-1">{renderPage()}</main>
       <Footer locale={route.locale} onNavigate={handleNavigate} />
     </div>

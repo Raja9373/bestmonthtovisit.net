@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-const HOST = 'www.bakingconverter.org';
+const HOST = 'www.bestmonthtovisit.net';
 const SITE_ORIGIN = `https://${HOST}`;
 const SITEMAP_PATH = path.resolve(process.cwd(), 'public/sitemap.xml');
 const INDEXNOW_ENDPOINT = 'https://api.indexnow.org/indexnow';
@@ -9,14 +9,19 @@ const BATCH_SIZE = 100;
 const RATE_LIMIT_DELAY_MS = 1000;
 
 const LOCALES = ['en', 'hi', 'es', 'fr', 'de', 'ja', 'ar', 'ur', 'pt', 'ru', 'it', 'zh'];
-const CORE_TOOLS = [
-  'recipe-converter',
-  'oven-temperature-converter',
-  'pan-size-converter',
-  'bakers-percentage-calculator',
-  'yeast-converter',
-  'ingredients',
+const MONTHS = [
+  'january', 'february', 'march', 'april', 'may', 'june',
+  'july', 'august', 'september', 'october', 'november', 'december',
 ];
+const COLLECTIONS = [
+  'beach-destinations',
+  'warm-winter-escapes',
+  'budget-friendly-destinations',
+  'cherry-blossom-and-spring',
+  'autumn-foliage-and-culture',
+  'avoid-crowds-shoulder-season',
+];
+const REGIONS = ['asia', 'europe', 'americas', 'middle-east', 'africa', 'oceania'];
 
 function extractSitemapUrls() {
   if (!fs.existsSync(SITEMAP_PATH)) {
@@ -36,7 +41,6 @@ function extractSitemapUrls() {
 function buildPriorityQueue(validUrls) {
   const queued = [];
   const seen = new Set();
-
   const add = (url) => {
     if (validUrls.has(url) && !seen.has(url)) {
       seen.add(url);
@@ -44,30 +48,41 @@ function buildPriorityQueue(validUrls) {
     }
   };
 
-  // 1. All 12 locale homepages
-  for (const lang of LOCALES) {
-    add(`${SITE_ORIGIN}/${lang}/`);
+  // 1. All 12 locale homepages (12)
+  for (const lang of LOCALES) add(`${SITE_ORIGIN}/${lang}/`);
+
+  // 2. Current month + next 2 months Global Month Hubs across 12 locales (36)
+  const nowIdx = new Date().getUTCMonth();
+  for (let offset = 0; offset < 3; offset++) {
+    const month = MONTHS[(nowIdx + offset) % 12];
+    for (const lang of LOCALES) {
+      add(`${SITE_ORIGIN}/${lang}/where-to-go-in/${month}/`);
+    }
   }
 
-  // 2. All 6 core calculators (English first, then remaining locales)
-  for (const tool of CORE_TOOLS) {
-    add(`${SITE_ORIGIN}/en/${tool}/`);
+  // 3. All 30 /compare/ preset pages across 12 locales, English first (360)
+  for (const url of validUrls) {
+    if (url.startsWith(`${SITE_ORIGIN}/en/compare/`)) add(url);
   }
   for (const lang of LOCALES) {
     if (lang === 'en') continue;
-    for (const tool of CORE_TOOLS) {
-      add(`${SITE_ORIGIN}/${lang}/${tool}/`);
+    for (const url of validUrls) {
+      if (url.startsWith(`${SITE_ORIGIN}/${lang}/compare/`)) add(url);
     }
   }
 
-  // 3. All 40 English ingredient converter pages
+  // 4. All 100 English destination pillar pages (100)
   for (const url of validUrls) {
-    if (url.startsWith(`${SITE_ORIGIN}/en/convert/`)) {
-      add(url);
-    }
+    const match = url.match(/^https:\/\/www\.bestmonthtovisit\.net\/en\/best-time-to-visit\/([a-z0-9-]+)\/$/);
+    if (match) add(url);
   }
 
-  // 4. Trust & methodology pages
+  // 5. All 13 English curated seasonal & regional hubs (13)
+  add(`${SITE_ORIGIN}/en/best-for/`);
+  for (const c of COLLECTIONS) add(`${SITE_ORIGIN}/en/best-for/${c}/`);
+  for (const r of REGIONS) add(`${SITE_ORIGIN}/en/region/${r}/`);
+
+  // 6. Trust/methodology pages (2)
   add(`${SITE_ORIGIN}/en/methodology/`);
   add(`${SITE_ORIGIN}/en/about/`);
 
@@ -79,9 +94,17 @@ async function sleep(ms) {
 }
 
 async function main() {
+  const validUrls = extractSitemapUrls();
+  const priorityUrls = buildPriorityQueue(validUrls);
+
+  if (process.argv.includes('--dry-run')) {
+    console.log(`Dry run: ${priorityUrls.length} priority URLs ready for IndexNow submission.`);
+    return;
+  }
+
   const key = (process.env.INDEXNOW_KEY || '').trim();
   if (!key) {
-    console.log('IndexNow skipped: INDEXNOW_KEY environment variable is not set.');
+    console.log(`IndexNow skipped (${priorityUrls.length} priority URLs queued): INDEXNOW_KEY environment variable is not set.`);
     return;
   }
 
@@ -97,52 +120,34 @@ async function main() {
     process.exitCode = 1;
     return;
   }
-  const keyFileContent = fs.readFileSync(keyFilePath, 'utf8').trim();
-  if (keyFileContent !== key) {
+  if (fs.readFileSync(keyFilePath, 'utf8').trim() !== key) {
     console.error(`IndexNow aborted: public/${key}.txt content does not match INDEXNOW_KEY.`);
     process.exitCode = 1;
     return;
   }
 
-  const validUrls = extractSitemapUrls();
-  const priorityUrls = buildPriorityQueue(validUrls);
-
-  if (priorityUrls.length === 0) {
-    console.log('IndexNow skipped: No matching priority URLs found in sitemap.');
-    return;
-  }
-
   console.log(`Submitting ${priorityUrls.length} priority URLs to IndexNow in batches of ${BATCH_SIZE}...`);
-
   for (let i = 0; i < priorityUrls.length; i += BATCH_SIZE) {
     const batch = priorityUrls.slice(i, i + BATCH_SIZE);
-    const payload = {
-      host: HOST,
-      key,
-      keyLocation: `${SITE_ORIGIN}/${key}.txt`,
-      urlList: batch,
-    };
-
     const res = await fetch(INDEXNOW_ENDPOINT, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json; charset=utf-8' },
-      body: JSON.stringify(payload),
+      body: JSON.stringify({
+        host: HOST,
+        key,
+        keyLocation: `${SITE_ORIGIN}/${key}.txt`,
+        urlList: batch,
+      }),
     });
-
     if (!res.ok) {
       const body = await res.text().catch(() => '');
       console.error(`IndexNow batch ${i / BATCH_SIZE + 1} failed (${res.status}): ${body}`);
       process.exitCode = 1;
       return;
     }
-
     console.log(`Batch ${i / BATCH_SIZE + 1}: submitted ${batch.length} URLs (HTTP ${res.status}).`);
-    if (i + BATCH_SIZE < priorityUrls.length) {
-      await sleep(RATE_LIMIT_DELAY_MS);
-    }
+    if (i + BATCH_SIZE < priorityUrls.length) await sleep(RATE_LIMIT_DELAY_MS);
   }
-
-  console.log('IndexNow priority submission complete.');
 }
 
 main().catch((err) => {

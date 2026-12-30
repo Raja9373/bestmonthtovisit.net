@@ -6,11 +6,10 @@
   --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 
   --color-ink: #0f172a;
-  --color-copper: #9a3412;
-  --color-copper-dark: #7c2d12;
-  --color-slate-line: #e2e8f0;
-  --color-surface: #ffffff;
+  --color-ocean: #0369a1;
+  --color-ocean-dark: #075985;
   --color-canvas: #f8fafc;
+  --color-surface: #ffffff;
 }
 
 @layer base {
@@ -27,24 +26,5 @@
 
   .tabular-nums {
     font-variant-numeric: tabular-nums;
-  }
-}
-
-@media print {
-  header,
-  footer,
-  .no-print {
-    display: none !important;
-  }
-
-  body {
-    background: #ffffff !important;
-    color: #000000 !important;
-  }
-
-  .print-card {
-    border: 1px solid #cbd5e1 !important;
-    box-shadow: none !important;
-    break-inside: avoid;
   }
 }

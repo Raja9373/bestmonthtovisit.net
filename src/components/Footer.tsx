@@ -1,8 +1,9 @@
 import React from 'react';
-import { Scale } from 'lucide-react';
+import { Compass } from 'lucide-react';
+import { ALL_REGION_SLUGS, CURATED_COLLECTIONS, REGION_META } from '../data/collections';
 import { getTranslations } from '../i18n/translations';
-import { LocaleCode } from '../types/baking';
-import { buildPath } from '../utils/baking';
+import { LocaleCode } from '../types/travel';
+import { buildPath } from '../utils/scoring';
 
 interface FooterProps {
   locale: LocaleCode;
@@ -19,14 +20,14 @@ export const Footer: React.FC<FooterProps> = ({ locale, onNavigate }) => {
         e.preventDefault();
         onNavigate(href);
       }}
-      className="text-sm text-slate-600 hover:text-amber-800 transition-colors"
+      className="text-sm text-slate-600 hover:text-sky-800 transition-colors"
     >
       {label}
     </a>
   );
 
   return (
-    <footer className="mt-16 border-t border-slate-200 bg-white no-print">
+    <footer className="mt-16 border-t border-slate-200 bg-white">
       <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
         <div className="grid grid-cols-2 gap-8 md:grid-cols-4">
           <div className="col-span-2 md:col-span-1">
@@ -39,52 +40,41 @@ export const Footer: React.FC<FooterProps> = ({ locale, onNavigate }) => {
               className="flex items-center gap-2 text-slate-900"
             >
               <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-slate-900 text-white">
-                <Scale className="h-3.5 w-3.5" aria-hidden="true" />
+                <Compass className="h-3.5 w-3.5" aria-hidden="true" />
               </span>
               <span className="font-editorial text-base font-bold">
-                bakingconverter<span className="text-amber-800">.org</span>
+                bestmonthtovisit<span className="text-sky-700">.net</span>
               </span>
             </a>
             <p className="mt-3 text-xs leading-relaxed text-slate-600">
-              {t.methodologyNote} Zero external API calls. Fast, kitchen-ready unit math across 12 languages.
+              100 destinations, 1,200 monthly climate records, 30 comparison presets, and 13 curated hubs across 12 languages.
             </p>
           </div>
 
           <div>
-            <h3 className="font-sans text-xs font-semibold uppercase tracking-wider text-slate-900">
-              {t.footerTools}
-            </h3>
+            <h3 className="font-sans text-xs font-semibold uppercase tracking-wider text-slate-900">{t.footerHubs}</h3>
             <ul className="mt-3 space-y-2">
-              <li>{link(buildPath(locale, ''), 'Cups to Grams')}</li>
-              <li>{link(buildPath(locale, 'recipe-converter'), 'Whole-Recipe Converter')}</li>
-              <li>{link(buildPath(locale, 'oven-temperature-converter'), 'Oven Temp Converter')}</li>
-              <li>{link(buildPath(locale, 'pan-size-converter'), 'Pan Size Scaling')}</li>
-              <li>{link(buildPath(locale, 'bakers-percentage-calculator'), "Baker's Percentage")}</li>
-              <li>{link(buildPath(locale, 'yeast-converter'), 'Yeast & Butter Converter')}</li>
+              <li>{link(buildPath(locale, 'best-for'), 'All Curated Collections')}</li>
+              {CURATED_COLLECTIONS.slice(0, 5).map((c) => (
+                <li key={c.slug}>{link(buildPath(locale, `best-for/${c.slug}`), c.shortTitle)}</li>
+              ))}
             </ul>
           </div>
 
           <div>
-            <h3 className="font-sans text-xs font-semibold uppercase tracking-wider text-slate-900">
-              {t.footerPopular}
-            </h3>
+            <h3 className="font-sans text-xs font-semibold uppercase tracking-wider text-slate-900">{t.footerRegions}</h3>
             <ul className="mt-3 space-y-2">
-              <li>{link(buildPath(locale, 'convert/all-purpose-flour'), 'All-Purpose Flour')}</li>
-              <li>{link(buildPath(locale, 'convert/granulated-sugar'), 'Granulated Sugar')}</li>
-              <li>{link(buildPath(locale, 'convert/brown-sugar'), 'Brown Sugar (Packed)')}</li>
-              <li>{link(buildPath(locale, 'convert/butter'), 'Butter (Sticks & Grams)')}</li>
-              <li>{link(buildPath(locale, 'convert/powdered-sugar'), 'Powdered Sugar')}</li>
-              <li>{link(buildPath(locale, 'ingredients'), 'All 40 Ingredients')}</li>
+              {ALL_REGION_SLUGS.map((r) => (
+                <li key={r}>{link(buildPath(locale, `region/${r}`), REGION_META[r].name)}</li>
+              ))}
             </ul>
           </div>
 
           <div>
-            <h3 className="font-sans text-xs font-semibold uppercase tracking-wider text-slate-900">
-              {t.footerCompany}
-            </h3>
+            <h3 className="font-sans text-xs font-semibold uppercase tracking-wider text-slate-900">{t.footerCompany}</h3>
             <ul className="mt-3 space-y-2">
               <li>{link(buildPath(locale, 'about'), 'About Us')}</li>
-              <li>{link(buildPath(locale, 'methodology'), 'Density Methodology')}</li>
+              <li>{link(buildPath(locale, 'methodology'), 'Methodology')}</li>
               <li>{link(buildPath(locale, 'contact'), 'Contact')}</li>
               <li>{link(buildPath(locale, 'privacy-policy'), 'Privacy Policy')}</li>
               <li>{link(buildPath(locale, 'terms'), 'Terms of Use')}</li>
@@ -93,8 +83,8 @@ export const Footer: React.FC<FooterProps> = ({ locale, onNavigate }) => {
         </div>
 
         <div className="mt-10 flex flex-col items-start justify-between gap-2 border-t border-slate-200 pt-6 text-xs text-slate-500 sm:flex-row sm:items-center">
-          <p>© 2027 bakingconverter.org. All rights reserved.</p>
-          <p className="font-mono">US 236.59 mL · US Legal 240 mL · Metric 250 mL · UK 284.13 mL · JP 200 mL</p>
+          <p>© 2027 bestmonthtovisit.net. All rights reserved.</p>
+          <p className="font-mono">100 Destinations · 1,200 Monthly Records · 16,332 Sitemap URLs</p>
         </div>
       </div>
     </footer>

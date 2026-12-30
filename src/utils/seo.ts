@@ -1,5 +1,5 @@
 import { SITE_NAME, SITE_URL, SUPPORTED_LOCALES, getLocaleConfig } from '../i18n/config';
-import { FAQItem, LocaleCode } from '../types/baking';
+import { FAQItem, LocaleCode } from '../types/travel';
 
 export interface SeoConfig {
   title: string;
@@ -10,19 +10,13 @@ export interface SeoConfig {
   ogType?: 'website' | 'article';
   breadcrumbs?: Array<{ name: string; url: string }>;
   faqs?: FAQItem[];
-  webAppName?: string;
-  webAppDescription?: string;
-  webAppCategory?: string;
-  itemList?: Array<{ name: string; url: string }>;
   articleHeadline?: string;
-  articleDateModified?: string;
+  itemList?: Array<{ name: string; url: string }>;
 }
 
 function normalizeCanonical(locale: LocaleCode, subpath: string): string {
   const cleanSub = subpath.replace(/^\/+|\/+$/g, '');
-  if (!cleanSub) {
-    return `${SITE_URL}/${locale}/`;
-  }
+  if (!cleanSub) return `${SITE_URL}/${locale}/`;
   return `${SITE_URL}/${locale}/${cleanSub}/`;
 }
 
@@ -56,10 +50,9 @@ export function applySeoHead(config: SeoConfig): void {
   setMetaTag('name', 'twitter:title', config.title);
   setMetaTag('name', 'twitter:description', config.description);
 
-  // Clean old canonical, hreflang, and JSON-LD tags
   removeElements('link[rel="canonical"]');
   removeElements('link[rel="alternate"][hreflang]');
-  removeElements('script[data-baking-schema="true"]');
+  removeElements('script[data-travel-schema="true"]');
 
   if (config.noindex) {
     setMetaTag('name', 'robots', 'noindex, nofollow');
@@ -76,7 +69,6 @@ export function applySeoHead(config: SeoConfig): void {
   canonicalLink.setAttribute('href', canonicalUrl);
   document.head.appendChild(canonicalLink);
 
-  // Full 13-link bidirectional hreflang cluster (12 locales + x-default -> /en/)
   for (const item of SUPPORTED_LOCALES) {
     const link = document.createElement('link');
     link.setAttribute('rel', 'alternate');
@@ -84,47 +76,28 @@ export function applySeoHead(config: SeoConfig): void {
     link.setAttribute('href', normalizeCanonical(item.code, config.subpath));
     document.head.appendChild(link);
   }
-  const xDefault = document.createElement('link');
-  xDefault.setAttribute('rel', 'alternate');
-  xDefault.setAttribute('hreflang', 'x-default');
-  xDefault.setAttribute('href', normalizeCanonical('en', config.subpath));
-  document.head.appendChild(xDefault);
+  const xDef = document.createElement('link');
+  xDef.setAttribute('rel', 'alternate');
+  xDef.setAttribute('hreflang', 'x-default');
+  xDef.setAttribute('href', normalizeCanonical('en', config.subpath));
+  document.head.appendChild(xDef);
 
-  // Structured Data JSON-LD graph
   const graph: Record<string, unknown>[] = [
     {
       '@type': 'Organization',
       '@id': `${SITE_URL}/#organization`,
       name: SITE_NAME,
       url: `${SITE_URL}/en/`,
-      description: 'Free precision baking conversion utility based on King Arthur Baking and USDA FoodData Central density standards.',
+      description: 'Global monthly travel climate, rainfall, crowd, and budget planner across 100 destinations.',
     },
   ];
-
-  if (config.webAppName) {
-    graph.push({
-      '@type': 'WebApplication',
-      name: config.webAppName,
-      url: canonicalUrl,
-      applicationCategory: config.webAppCategory || 'UtilityApplication',
-      operatingSystem: 'Any',
-      browserRequirements: 'Requires JavaScript',
-      description: config.webAppDescription || config.description,
-      offers: {
-        '@type': 'Offer',
-        price: '0',
-        priceCurrency: 'USD',
-      },
-      publisher: { '@id': `${SITE_URL}/#organization` },
-    });
-  }
 
   if (config.articleHeadline) {
     graph.push({
       '@type': 'Article',
       headline: config.articleHeadline,
       description: config.description,
-      dateModified: config.articleDateModified || '2027-01-01',
+      dateModified: '2027-01-01',
       mainEntityOfPage: canonicalUrl,
       author: { '@id': `${SITE_URL}/#organization` },
       publisher: { '@id': `${SITE_URL}/#organization` },
@@ -134,11 +107,11 @@ export function applySeoHead(config: SeoConfig): void {
   if (config.breadcrumbs && config.breadcrumbs.length > 0) {
     graph.push({
       '@type': 'BreadcrumbList',
-      itemListElement: config.breadcrumbs.map((crumb, idx) => ({
+      itemListElement: config.breadcrumbs.map((b, i) => ({
         '@type': 'ListItem',
-        position: idx + 1,
-        name: crumb.name,
-        item: crumb.url,
+        position: i + 1,
+        name: b.name,
+        item: b.url,
       })),
     });
   }
@@ -149,10 +122,7 @@ export function applySeoHead(config: SeoConfig): void {
       mainEntity: config.faqs.map((f) => ({
         '@type': 'Question',
         name: f.q,
-        acceptedAnswer: {
-          '@type': 'Answer',
-          text: f.a,
-        },
+        acceptedAnswer: { '@type': 'Answer', text: f.a },
       })),
     });
   }
@@ -161,9 +131,9 @@ export function applySeoHead(config: SeoConfig): void {
     graph.push({
       '@type': 'ItemList',
       numberOfItems: config.itemList.length,
-      itemListElement: config.itemList.map((item, idx) => ({
+      itemListElement: config.itemList.map((item, i) => ({
         '@type': 'ListItem',
-        position: idx + 1,
+        position: i + 1,
         name: item.name,
         url: item.url,
       })),
@@ -172,10 +142,7 @@ export function applySeoHead(config: SeoConfig): void {
 
   const script = document.createElement('script');
   script.type = 'application/ld+json';
-  script.setAttribute('data-baking-schema', 'true');
-  script.textContent = JSON.stringify({
-    '@context': 'https://schema.org',
-    '@graph': graph,
-  });
+  script.setAttribute('data-travel-schema', 'true');
+  script.textContent = JSON.stringify({ '@context': 'https://schema.org', '@graph': graph });
   document.head.appendChild(script);
 }

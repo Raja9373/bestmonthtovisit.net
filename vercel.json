@@ -6,10 +6,10 @@
       "has": [
         {
           "type": "host",
-          "value": "bakingconverter.org"
+          "value": "bestmonthtovisit.net"
         }
       ],
-      "destination": "https://www.bakingconverter.org/:path*",
+      "destination": "https://www.bestmonthtovisit.net/:path*",
       "permanent": true
     }
   ],

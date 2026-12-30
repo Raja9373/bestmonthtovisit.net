@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { ChevronDown } from 'lucide-react';
-import { FAQItem } from '../types/baking';
+import { FAQItem } from '../types/travel';
 
 interface FAQSectionProps {
   heading?: string;
