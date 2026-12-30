@@ -49,6 +49,9 @@ jobs:
             git push
           fi
 
+      - name: Verify launch SEO & routing invariants
+        run: node scripts/verify-launch.mjs
+
       - name: Ping IndexNow with prioritized sitemap URLs (if INDEXNOW_KEY secret is set)
         env:
           INDEXNOW_KEY: ${{ secrets.INDEXNOW_KEY }}
