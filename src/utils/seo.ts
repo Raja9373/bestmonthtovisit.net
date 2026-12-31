@@ -94,6 +94,9 @@ export function applySeoHead(config: SeoConfig): void {
   setMetaTag('property', 'og:description', config.description);
   setMetaTag('property', 'og:locale', ogLocale);
   setMetaTag('property', 'og:image', imageUrl);
+  setMetaTag('property', 'og:image:url', imageUrl);
+  setMetaTag('property', 'og:image:secure_url', imageUrl);
+  setMetaTag('property', 'og:image:type', 'image/jpeg');
   setMetaTag('property', 'og:image:width', '1200');
   setMetaTag('property', 'og:image:height', '630');
   setMetaTag('property', 'og:image:alt', imageAlt);
@@ -110,6 +113,7 @@ export function applySeoHead(config: SeoConfig): void {
 
   if (config.noindex) {
     removeElements('meta[property="og:url"]');
+    removeElements('meta[name="twitter:url"]');
     setMetaTag('name', 'robots', 'noindex, nofollow');
     return;
   }
@@ -118,6 +122,7 @@ export function applySeoHead(config: SeoConfig): void {
 
   const canonicalUrl = normalizeCanonical(config.locale, config.subpath);
   setMetaTag('property', 'og:url', canonicalUrl);
+  setMetaTag('name', 'twitter:url', canonicalUrl);
 
   const canonicalLink = document.createElement('link');
   canonicalLink.setAttribute('rel', 'canonical');
@@ -152,7 +157,9 @@ export function applySeoHead(config: SeoConfig): void {
       url: `${SITE_URL}/en/`,
       logo: {
         '@type': 'ImageObject',
-        url: `${SITE_URL}/favicon.svg`,
+        url: `${SITE_URL}/icon-512.png`,
+        width: 512,
+        height: 512,
       },
       email: CONTACT_EMAIL,
       description: 'Global monthly travel climate, rainfall, crowd, and budget planner across 150 destinations.',
